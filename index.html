@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رفيقك الرقمي لإنجاز المشروع التربوي لمؤسسة الشباب | وزارة الشباب 2025-2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="lockBanner">🔒 هذه الوثيقة مقفلة للقراءة فقط بعد التوقيع النهائي — لا يمكن تعديل الحقول</div>
+
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="القائمة">☰</button>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)" aria-hidden="true"></div>
+
+<!-- ════ SIDEBAR ════ -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <h2>🤝 رفيقك الرقمي</h2>
+    <small>لإنجاز المشروع التربوي لمؤسسة الشباب</small>
+    <div class="sb-progress">
+      <div class="sb-progress-bar"><div class="sb-progress-fill" id="progressFill"></div></div>
+      <div class="sb-progress-row">
+        <small>نسبة إنجاز الملف: <span id="progressText">0%</span></small>
+        <span class="save-status" id="saveStatus">—</span>
+      </div>
+    </div>
+  </div>
+  <div class="sb-search">
+    <input type="text" id="fieldSearch" placeholder="🔍 ابحث عن حقل أو قسم..." oninput="doFieldSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';doFieldSearch('')}">
+    <div class="sb-search-results" id="searchResults"></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">الإطار العام</div>
+    <button class="nav-btn active" onclick="goPage('p-cover',this)"><span class="nb">1</span>صفحة الغلاف</button>
+    <button class="nav-btn" onclick="goPage('p-intro',this)"><span class="nb">2</span>الإطار العام والأهداف</button>
+
+    <div class="sb-sec">الإطار الخاص بالمؤسسة</div>
+    <button class="nav-btn" onclick="goPage('p-inst',this)"><span class="nb">3</span>التعريف بالمؤسسة</button>
+    <button class="nav-btn" onclick="goPage('p-human',this)"><span class="nb">4</span>الإمكانيات البشرية</button>
+    <button class="nav-btn" onclick="goPage('p-equip',this)"><span class="nb">5</span>التجهيزات والوسائل</button>
+    <button class="nav-btn" onclick="goPage('p-security',this)"><span class="nb">6</span>الخطة الأمنية</button>
+
+    <div class="sb-sec">مخطط العمل</div>
+    <button class="nav-btn" onclick="goPage('p-bilan',this)"><span class="nb">7</span>حصيلة الموسم السابق</button>
+    <button class="nav-btn" onclick="goPage('p-moud',this)"><span class="nb">8</span>البرنامج (المدونة)</button>
+    <button class="nav-btn" onclick="goPage('p-actions',this)"><span class="nb">9</span>الأنشطة المبرمجة</button>
+    <button class="nav-btn" onclick="goPage('p-ped',this)"><span class="nb">10</span>التنظيم البيداغوجي</button>
+    <button class="nav-btn" onclick="goPage('p-talent',this)"><span class="nb">11</span>اكتشاف المواهب</button>
+    <button class="nav-btn" onclick="goPage('p-assoc',this)"><span class="nb">12</span>الجمعيات الناشطة</button>
+
+    <div class="sb-sec">الميزانية والتقييم</div>
+    <button class="nav-btn" onclick="goPage('p-budget',this)"><span class="nb">13</span>الميزانية التقديرية</button>
+    <button class="nav-btn" onclick="goPage('p-eval',this)"><span class="nb">14</span>التقييم والمؤشرات</button>
+    <button class="nav-btn" onclick="goPage('p-final',this)"><span class="nb">15</span>الملاحظات والتوقيعات</button>
+
+    <div class="sb-sec">ملحق — المتابعة والإحصائيات</div>
+    <button class="nav-btn" id="navBtnStats" onclick="goPage('p-stats',this)"><span class="nb">16</span>📊 لوحة الإحصائيات</button>
+  </nav>
+  <div class="sb-actions">
+    <div class="sb-sec sb-sec-actions">المساعد الذكي والتعبئة التلقائية</div>
+    <button class="sb-btn assist" onclick="toggleAssistant()">🤖 فتح المساعد الذكي</button>
+    <button class="sb-btn assist" onclick="fillCurrentPageDemo()">✨ تعبئة هذه الصفحة تلقائياً</button>
+    <button class="sb-btn assist-full" onclick="fillDemoTemplate()">🎯 تعبئة نموذج تجريبي كامل (15 صفحة)</button>
+
+    <div class="sb-sec sb-sec-actions">الحفظ والاستيراد</div>
+    <button class="sb-btn save" onclick="saveData()">💾 حفظ سريع</button>
+    <button class="sb-btn export" onclick="document.getElementById('importFile').click()">📥 استيراد ملف JSON</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(event)">
+
+    <div class="sb-sec sb-sec-actions">التصدير والطباعة</div>
+    <button class="sb-btn print" onclick="triggerPrint()">🖨 طباعة / PDF (الكل)</button>
+    <button class="sb-btn export" onclick="exportDocx()">📄 تصدير Word (docx)</button>
+    <button class="sb-btn export" onclick="exportJSON()">📤 تصدير JSON</button>
+
+    <div class="sb-sec sb-sec-actions">الإحصائيات والمواسم</div>
+    <button class="sb-btn stats" onclick="goPage('p-stats', document.getElementById('navBtnStats'))">📊 لوحة الإحصائيات</button>
+    <button class="sb-btn export" onclick="saveSeasonSnapshot()">🗂 حفظ نسخة هذا الموسم للمقارنة</button>
+    <button class="sb-btn export" onclick="exportFullBackup()">🗄 نسخة احتياطية شاملة</button>
+
+    <div class="sb-sec sb-sec-actions">أدوات الوثيقة</div>
+    <button class="sb-btn lock" id="lockBtn" onclick="toggleLock()">🔒 قفل الوثيقة (بعد التوقيع)</button>
+    <button class="sb-btn danger" onclick="resetAll()">🗑 إعادة تعيين الكل</button>
+  </div>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<main class="main">
+
+<!-- ═══ PAGE 1: COVER ═══ -->
+<div id="p-cover" class="page active">
+  <div class="paper">
+    <div class="off-header-simple">
+      <div class="rep-line1">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+      <div class="rep-line2">وزارة الشباب</div>
+    </div>
+    <div class="cover-dept-row">
+      <div class="cover-dept-right">
+        <div>مديرية الشباب والرياضة لولاية</div>
+        <input type="text" id="c_wilaya" placeholder="اسم الولاية">
+      </div>
+      <div class="cover-dept-left">ديوان مؤسسات الشباب</div>
+    </div>
+    <div class="cover-seal">
+      <h1>مخطط عمل</h1>
+      <h2>الخاص بالبرنامج التربوي لمؤسسة الشباب</h2>
+    </div>
+    <div class="cover-meta">
+      <div>مؤسسة الشباب: <input type="text" id="c_inst" placeholder="اسم المؤسسة"></div>
+      <div>بلدية: <input type="text" id="c_comm" placeholder="اسم البلدية"></div>
+    </div>
+    <div class="cover-season">
+      الموسم التنشيطي: <input type="text" id="c_season_from" placeholder="2025" style="width:90px">
+      —
+      <input type="text" id="c_season_to" placeholder="2026" style="width:90px">
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2: INTRO / OBJECTIVES ═══ -->
+<div id="p-intro" class="page">
+  <div class="paper">
+    <div class="sec-h1">الجزء الأول — الإطار العام للبرنامج التربوي</div>
+
+    <div class="sec-h2">0 — المرجعية القانونية للبرنامج التربوي</div>
+    <table>
+      <tr><td class="label">القانون الأساسي / القرار المنظم</td><td><input type="text" id="ref_qanoun" placeholder="مثال: القرار رقم 72 المتضمن مدونة نشاطات مؤسسات الشباب"></td></tr>
+      <tr><td class="label">الموسم التنشيطي</td><td><input type="text" id="ref_saison" value="2025-2026"></td></tr>
+    </table>
+
+    <div class="sec-h2">1 — الرؤية والرسالة والهدف العام للمؤسسة</div>
+    <table>
+      <tr><td class="label" style="width:15%">الرؤية (Vision)</td><td><textarea id="obj_vision" rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="الصورة المستقبلية التي تطمح المؤسسة إلى تحقيقها..."></textarea></td></tr>
+      <tr><td class="label">الرسالة (Mission)</td><td><textarea id="obj_mission" rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="سبب وجود المؤسسة ودورها ومهامها الأساسية..."></textarea></td></tr>
+      <tr><td class="label">الهدف العام</td><td><textarea id="obj_gen" rows="3" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="صيغة الهدف العام..."></textarea></td></tr>
+    </table>
+
+    <div class="sec-h2">2 — الأهداف الخاصة — طويلة المدى (الموسم كاملاً)</div>
+    <table id="tbl-long-obj">
+      <thead><tr><th>#</th><th>الهدف الخاص طويل المدى</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" placeholder="الهدف الأول..."></td></tr>
+        <tr><td>2</td><td><input type="text" placeholder="الهدف الثاني..."></td></tr>
+        <tr><td>3</td><td><input type="text" placeholder="الهدف الثالث..."></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-long-obj',2)">+ إضافة هدف</button>
+
+    <div class="sec-h2">3 — الأهداف الخاصة — قصيرة المدى (ثلاثة أشهر)</div>
+    <table id="tbl-short-obj">
+      <thead><tr><th>#</th><th>الهدف الخاص قصير المدى</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" placeholder="الهدف الأول..."></td></tr>
+        <tr><td>2</td><td><input type="text" placeholder="الهدف الثاني..."></td></tr>
+        <tr><td>3</td><td><input type="text" placeholder="الهدف الثالث..."></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-short-obj',2)">+ إضافة هدف</button>
+
+    <div class="sec-h2">4 — المحاور التربوية المعتمدة</div>
+    <div class="chk-group">
+      <label><input type="checkbox" name="mahwar" value="القيم والمواطنة"> القيم والمواطنة</label>
+      <label><input type="checkbox" name="mahwar" value="المهارات الحياتية"> المهارات الحياتية</label>
+      <label><input type="checkbox" name="mahwar" value="التربية بالممارسة"> التربية بالممارسة</label>
+      <label><input type="checkbox" name="mahwar" value="الإعلام الرقمي"> الإعلام الرقمي</label>
+      <label><input type="checkbox" name="mahwar" value="البيئة والصحة"> البيئة والصحة</label>
+    </div>
+
+    <div class="sec-h2">5 — آليات التنفيذ</div>
+    <table><tr><td><textarea id="aliyat" rows="3" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="البرامج الأسبوعية والشهرية، الشراكات، التكوين..."></textarea></td></tr></table>
+
+    <div class="sec-h2">6 — النتائج المنتظرة</div>
+    <table><tr><td><textarea id="resultats" rows="3" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="شباب مسؤول ومنخرط، مؤسسة ذات جاذبية..."></textarea></td></tr></table>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3: INSTITUTION ═══ -->
+<div id="p-inst" class="page">
+  <div class="paper">
+    <div class="sec-h1">الجزء الثاني — الإطار الخاص بالمؤسسة</div>
+    <div class="sec-h2">المحور الأول — التعريف بالمؤسسة الشبابية</div>
+
+    <div class="sec-h3">1 — نوع المؤسسة:</div>
+    <div class="chk-group">
+      <label><input type="radio" name="type_inst" value="دار الشباب"> دار الشباب</label>
+      <label><input type="radio" name="type_inst" value="بيت الشباب"> بيت الشباب</label>
+      <label><input type="radio" name="type_inst" value="مخيم الشباب"> مخيم الشباب</label>
+      <label><input type="radio" name="type_inst" value="مركب رياضي جواري"> مركب رياضي جواري</label>
+      <label><input type="radio" name="type_inst" value="مركز ترفيه علمي"> مركز ترفيه علمي</label>
+      <label><input type="radio" name="type_inst" value="قاعة متعددة"> قاعة متعددة النشاطات</label>
+      <label><input type="radio" name="type_inst" value="أخرى"> أخرى:</label> <input type="text" id="type_inst_autre" style="width:160px;border:none;border-bottom:1.5px solid var(--border)">
+    </div>
+
+    <div class="sec-h3">0 — الفئة المستهدفة:</div>
+    <div class="chk-group">
+      <label><input type="checkbox" name="fcat" value="الشباب من 15 إلى 40 سنة"> الشباب من 15 إلى 40 سنة</label>
+      <label><input type="checkbox" name="fcat" value="تلاميذ"> تلاميذ</label>
+      <label><input type="checkbox" name="fcat" value="طلبة"> طلبة</label>
+      <label><input type="checkbox" name="fcat" value="عاطلون عن العمل"> عاطلون عن العمل</label>
+      <label><input type="checkbox" name="fcat" value="منخرطو الجمعيات"> منخرطو الجمعيات</label>
+    </div>
+
+    <div class="sec-h3">2 — بيانات التعريف:</div>
+    <table>
+      <tr><td class="label">اسم المؤسسة</td><td colspan="3"><input type="text" id="i_name"></td></tr>
+      <tr><td class="label">العنوان الكامل</td><td colspan="3"><input type="text" id="i_addr"></td></tr>
+      <tr><td class="label">البلدية</td><td><input type="text" id="i_comm"></td><td class="label">الدائرة الإدارية</td><td><input type="text" id="i_daira"></td></tr>
+      <tr><td class="label">الهاتف</td><td><input type="tel" id="i_tel"></td><td class="label">الفاكس</td><td><input type="text" id="i_fax"></td></tr>
+      <tr><td class="label">البريد الإلكتروني</td><td><input type="email" id="i_email"></td><td class="label">الفيسبوك / الموقع</td><td><input type="text" id="i_fb"></td></tr>
+    </table>
+
+    <div class="sec-h3">3 — وصف الهياكل والبنايات:</div>
+    <table>
+      <tr><td class="label">المساحة الكلية</td><td><input type="text" id="i_surf_tot"> م²</td><td class="label">المساحة المبنية</td><td><input type="text" id="i_surf_bat"> م²</td></tr>
+      <tr><td class="label">نوع البناء</td><td colspan="3">
+        <div class="chk-group"><label><input type="radio" name="bati" value="صلب"> صلب</label><label><input type="radio" name="bati" value="نصف جاهز"> نصف جاهز</label><label><input type="radio" name="bati" value="جاهز"> جاهز</label></div>
+      </td></tr>
+      <tr><td class="label">برنامج الإنجاز</td><td colspan="3">
+        <div class="chk-group"><label><input type="radio" name="prog_inj" value="قطاعي"> قطاعي</label><label><input type="radio" name="prog_inj" value="ولائي"> ولائي</label><label><input type="radio" name="prog_inj" value="بلدي"> بلدي</label></div>
+      </td></tr>
+      <tr><td class="label">الملكية</td><td colspan="3">
+        <div class="chk-group"><label><input type="radio" name="milk" value="قطاعية ملحقة"> قطاعية ملحقة</label><label><input type="radio" name="milk" value="قطاعية غير ملحقة"> غير ملحقة</label><label><input type="radio" name="milk" value="غير قطاعية"> غير قطاعية</label></div>
+      </td></tr>
+    </table>
+    <table>
+      <tr><td class="label">تاريخ التسجيل</td><td><input type="date" id="i_d_reg"></td><td class="label">تاريخ التدشين</td><td><input type="date" id="i_d_inaug"></td></tr>
+      <tr><td class="label">تاريخ آخر ترميم</td><td><input type="date" id="i_d_renov"></td><td class="label">دخول حيز الخدمة</td><td><input type="date" id="i_d_serv"></td></tr>
+      <tr><td class="label">رقم الإلحاق</td><td><input type="text" id="i_num_ilhaq"></td><td class="label">المرجع القانوني</td><td><input type="text" id="i_ref_legal"></td></tr>
+    </table>
+
+    <div class="sec-h3">4 — المرافق المتوفرة:</div>
+    <table>
+      <tr><td class="label">عدد القاعات</td><td><input type="number" min="0" id="i_salles"></td><td class="label">عدد المكاتب</td><td><input type="number" min="0" id="i_bureaux"></td></tr>
+      <tr><td class="label">قاعات العروض</td><td><input type="number" min="0" id="i_amphi"></td><td class="label">عدد الأسرة (الإيواء)</td><td><input type="number" min="0" id="i_lits"></td></tr>
+      <tr><td class="label">أماكن الإيواء متوفرة</td><td colspan="3"><div class="chk-group"><label><input type="radio" name="r_heberg" value="نعم"> نعم</label><label><input type="radio" name="r_heberg" value="لا"> لا</label></div></td></tr>
+      <tr><td class="label">عدد المراحيض</td><td colspan="3"><input type="number" min="0" id="i_wc" style="width:100px"></td></tr>
+      <tr><td class="label">الملاعب الرياضية</td><td>
+        <div class="chk-group"><label><input type="radio" name="r_terrain" value="موجودة"> موجودة</label><label><input type="radio" name="r_terrain" value="غير موجودة"> غير موجودة</label></div>
+      </td><td class="label">المساحات الخضراء</td><td>
+        <div class="chk-group"><label><input type="radio" name="r_green" value="موجودة"> موجودة</label><label><input type="radio" name="r_green" value="غير موجودة"> غير موجودة</label></div>
+      </td></tr>
+      <tr><td class="label">الإنترنت / Wifi</td><td>
+        <div class="chk-group"><label><input type="radio" name="r_wifi" value="مفعل"> مفعل</label><label><input type="radio" name="r_wifi" value="غير مفعل"> غير مفعل</label><label><input type="radio" name="r_wifi" value="غير موجود"> غير موجود</label></div>
+      </td><td class="label">الوسط</td><td>
+        <div class="chk-group"><label><input type="radio" name="r_milieu" value="حضري"> حضري</label><label><input type="radio" name="r_milieu" value="ريفي"> ريفي</label><label><input type="radio" name="r_milieu" value="شبه حضري"> شبه حضري</label></div>
+      </td></tr>
+    </table>
+
+    <div class="sec-h3">5 — المحيط الخارجي للمؤسسة:</div>
+    <table>
+      <tr><td class="label">القرب من المجمعات السكنية</td><td><div class="chk-group"><label><input type="radio" name="env_res" value="قريبة"> قريبة</label><label><input type="radio" name="env_res" value="بعيدة"> بعيدة</label></div></td>
+          <td class="label">أخرى</td><td><input type="text" id="env_autre"></td></tr>
+      <tr><td class="label">القرب من المدارس الابتدائية</td><td><div class="chk-group"><label><input type="radio" name="env_prim" value="نعم"> نعم</label><label><input type="radio" name="env_prim" value="لا"> لا</label></div></td>
+          <td class="label">القرب من المتوسطات</td><td><div class="chk-group"><label><input type="radio" name="env_moy" value="نعم"> نعم</label><label><input type="radio" name="env_moy" value="لا"> لا</label></div></td></tr>
+      <tr><td class="label">القرب من الثانويات</td><td><div class="chk-group"><label><input type="radio" name="env_sec" value="نعم"> نعم</label><label><input type="radio" name="env_sec" value="لا"> لا</label></div></td>
+          <td class="label">القرب من الجامعة</td><td><div class="chk-group"><label><input type="radio" name="env_univ" value="نعم"> نعم</label><label><input type="radio" name="env_univ" value="لا"> لا</label></div></td></tr>
+      <tr><td class="label">القرب من مراكز التكوين</td><td><div class="chk-group"><label><input type="radio" name="env_form" value="نعم"> نعم</label><label><input type="radio" name="env_form" value="لا"> لا</label></div></td>
+          <td class="label">القرب من المناطق السكنية</td><td><div class="chk-group"><label><input type="radio" name="env_zone" value="نعم"> نعم</label><label><input type="radio" name="env_zone" value="لا"> لا</label></div></td></tr>
+      <tr><td class="label">القرب من المساجد</td><td><div class="chk-group"><label><input type="radio" name="env_mosq" value="نعم"> نعم</label><label><input type="radio" name="env_mosq" value="لا"> لا</label></div></td>
+          <td class="label">القرب من مراكز الطفولة المسعفة</td><td><div class="chk-group"><label><input type="radio" name="env_kid" value="نعم"> نعم</label><label><input type="radio" name="env_kid" value="لا"> لا</label></div></td></tr>
+      <tr><td class="label">توفر وسائل النقل</td><td colspan="3"><div class="chk-group"><label><input type="radio" name="env_transp" value="نعم"> نعم</label><label><input type="radio" name="env_transp" value="لا"> لا</label></div></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ PAGE 4: HUMAN RESOURCES ═══ -->
+<div id="p-human" class="page">
+  <div class="paper">
+    <div class="sec-h1">المحور الثاني — الإمكانيات البشرية</div>
+
+    <div class="sec-h2">1 — بيانات المدير</div>
+    <table>
+      <tr><td class="label">الاسم واللقب</td><td><input type="text" id="h_dir_nom"></td><td class="label">الرتبة</td><td><input type="text" id="h_dir_grade"></td></tr>
+      <tr><td class="label">الدرجة</td><td><input type="text" id="h_dir_degree"></td><td class="label">المنصب</td><td><div class="chk-group"><label><input type="radio" name="dir_type" value="معين"> معيَّن</label><label><input type="radio" name="dir_type" value="مكلف"> مكلَّف</label></div></td></tr>
+      <tr><td class="label">تاريخ التعيين في الرتبة</td><td><input type="date" id="h_dir_date_rutba"></td><td class="label">تاريخ التعيين/التكليف بالمنصب</td><td><input type="date" id="h_dir_date"></td></tr>
+      <tr><td class="label">الهاتف</td><td><input type="tel" id="h_dir_tel"></td><td class="label">البريد الإلكتروني</td><td><input type="email" id="h_dir_email"></td></tr>
+      <tr><td class="label">المستخدِم</td><td colspan="3"><div class="chk-group"><label><input type="radio" name="dir_emp" value="ODEJ"> ديوان ODEJ</label><label><input type="radio" name="dir_emp" value="DJS"> مديرية DJS</label><label><input type="radio" name="dir_emp" value="أخرى"> أخرى</label></div></td></tr>
+    </table>
+
+    <div class="sec-h2">2 — الوكيل الفرعي للإيرادات والنفقات</div>
+    <table>
+      <tr><td class="label">الاسم واللقب</td><td><input type="text" id="h_vak_nom"></td><td class="label">الرتبة</td><td><input type="text" id="h_vak_grade"></td></tr>
+      <tr><td class="label">المنصب</td><td><div class="chk-group"><label><input type="radio" name="vak_type" value="معين"> معيَّن</label><label><input type="radio" name="vak_type" value="مكلف"> مكلَّف</label></div></td><td class="label">تاريخ التعيين/التكليف</td><td><input type="date" id="h_vak_date"></td></tr>
+      <tr><td class="label">الهاتف</td><td><input type="tel" id="h_vak_tel"></td><td class="label">البريد الإلكتروني</td><td><input type="email" id="h_vak_email"></td></tr>
+    </table>
+
+    <div class="sec-h2">3 — المندوب المحلي للشباب</div>
+    <table>
+      <tr><td class="label">الاسم واللقب</td><td><input type="text" id="h_del_nom"></td><td class="label">الرتبة</td><td><input type="text" id="h_del_grade"></td></tr>
+      <tr><td class="label">تاريخ التعيين</td><td><input type="date" id="h_del_date"></td><td class="label">الهاتف</td><td><input type="tel" id="h_del_tel"></td></tr>
+      <tr><td class="label">البريد الإلكتروني</td><td colspan="3"><input type="email" id="h_del_email"></td></tr>
+    </table>
+
+    <div class="sec-h2">3 مكرر أ — إحصاء عام للمستخدمين حسب الرتب والأسلاك والجهة المستخدِمة</div>
+    <table class="tbl-blue">
+      <thead><tr><th>الفئة</th><th>العدد الكلي</th><th>المديرية / الديوان</th><th>البلدية (منشطون)</th><th>البلدية (عمال آخرون)</th><th>متعاقدون مع جمعية (منشطون)</th><th>متعاقدون مع جمعية (عمال آخرون)</th><th>جهات أخرى (منشطون)</th><th>جهات أخرى (عمال آخرون)</th></tr></thead>
+      <tbody>
+        <tr><td class="label">الإطارات البيداغوجية والموظفون في حالة القيام بالخدمة</td><td><input type="number" min="0" id="stat_ped_tot"></td><td><input type="number" min="0" id="stat_ped_dir"></td><td colspan="2"><input type="number" min="0" id="stat_ped_com"></td><td colspan="2"><input type="number" min="0" id="stat_ped_assoc"></td><td colspan="2"><input type="number" min="0" id="stat_ped_autre"></td></tr>
+        <tr><td class="label">الأسلاك المشتركة</td><td><input type="number" min="0" id="stat_com_tot"></td><td><input type="number" min="0" id="stat_com_dir"></td><td colspan="2"><input type="number" min="0" id="stat_com_com"></td><td colspan="2"><input type="number" min="0" id="stat_com_assoc"></td><td colspan="2"><input type="number" min="0" id="stat_com_autre"></td></tr>
+        <tr><td class="label">موظفون من البلدية</td><td><input type="number" min="0" id="stat_bld_tot"></td><td>—</td><td><input type="number" min="0" id="stat_bld_m"></td><td><input type="number" min="0" id="stat_bld_o"></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td class="label">متعاقدون مع الجمعية</td><td><input type="number" min="0" id="stat_assoc_tot"></td><td>—</td><td>—</td><td>—</td><td><input type="number" min="0" id="stat_assoc_m"></td><td><input type="number" min="0" id="stat_assoc_o"></td><td>—</td><td>—</td></tr>
+        <tr><td class="label">جهات أخرى</td><td><input type="number" min="0" id="stat_aut_tot"></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><input type="number" min="0" id="stat_aut_m"></td><td><input type="number" min="0" id="stat_aut_o"></td></tr>
+      </tbody>
+    </table>
+
+    <div class="sec-h2">3 مكرر — علاقة المؤسسة بالمندوبية والمفتش والسلطات المحلية</div>
+    <table id="tbl-relations" class="tbl-orange">
+      <thead><tr><th>#</th><th>الجهة</th><th>آلية التنسيق والتعاون</th><th>وتيرة اللقاءات</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" value="المندوبية المحلية للشباب"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>2</td><td><input type="text" value="المفتش المنسق"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>3</td><td><input type="text" value="رئاسة البلدية / السلطات المحلية"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>4</td><td><input type="text" value="مديرية الشباب والرياضة (DJS)"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-relations',4)">+ إضافة جهة</button>
+
+    <div class="sec-h2">4 — جدول (أ) — الإطارات البيداغوجية والموظفون في حالة القيام بالخدمة</div>
+    <table id="tbl-ped" class="tbl-blue">
+      <thead><tr><th>#</th><th>الاسم واللقب</th><th>الرتبة</th><th>الوظيفة</th><th>المستخدِم</th><th>ميدان النشاط</th><th>النشاط / النادي</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><select><option>ODEJ</option><option>DJS</option><option>البلدية</option></select></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addPedRow()">+ إضافة إطار بيداغوجي</button>
+
+    <div class="sec-h2">5 — جدول (ب) — التأطير الإداري ومستخدمي المصلحة</div>
+    <table id="tbl-adm" class="tbl-blue">
+      <thead><tr><th>#</th><th>الاسم واللقب</th><th>الرتبة</th><th>الوظيفة</th><th>المستخدِم</th><th>المهام</th><th>النشاط</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><select><option>ODEJ</option><option>DJS</option><option>البلدية</option></select></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addAdmRow()">+ إضافة إطار إداري</button>
+
+    <div class="sec-h2">6 — جدول (ج) — التأطير عن طريق التعاقد أو التطوع</div>
+    <table id="tbl-contract" class="tbl-orange">
+      <thead><tr><th>#</th><th>الاسم واللقب</th><th>المؤهل</th><th>متعاقد</th><th>متطوع</th><th>النشاط</th><th>المهام</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><div class="chk-group" style="justify-content:center"><input type="checkbox" name="ct1"></div></td><td><div class="chk-group" style="justify-content:center"><input type="checkbox" name="cv1"></div></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addContractRow()">+ إضافة متعاقد / متطوع</button>
+
+    <div class="sec-h2">7 — جدول (د) — التأطير عن طريق الجمعيات الشريكة</div>
+    <table id="tbl-assoc-frame" class="tbl-green">
+      <thead><tr><th>#</th><th>الاسم واللقب</th><th>الجمعية</th><th>المؤهل</th><th>النشاط</th><th>ميدان النشاط</th><th>الفئة العمرية</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-assoc-frame',7)">+ إضافة تأطير جمعوي</button>
+
+    <div class="sec-h2">8 — تشكيلة اللجنة البيداغوجية</div>
+    <table id="tbl-ljn" class="tbl-orange">
+      <thead><tr><th>#</th><th>الاسم واللقب</th><th>الصفة / العضوية</th><th>رقم مقرر التعيين</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text"></td><td><input type="text" value="مدير المؤسسة — رئيساً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>2</td><td><input type="text"></td><td><input type="text" value="ممثل المستخدمين البيداغوجيين — عضواً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>3</td><td><input type="text"></td><td><input type="text" value="ممثل الجمعيات الشبابية — عضواً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>4</td><td><input type="text"></td><td><input type="text" value="منشط منتخب (1) — عضواً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>5</td><td><input type="text"></td><td><input type="text" value="منشط منتخب (2) — عضواً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>6</td><td><input type="text"></td><td><input type="text" value="منخرط شاب منتخب (1) — عضواً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>7</td><td><input type="text"></td><td><input type="text" value="منخرط شاب منتخب (2) — عضواً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>8</td><td><input type="text"></td><td><input type="text" value="ممثل أولياء المنخرطين (1) — عضواً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>9</td><td><input type="text"></td><td><input type="text" value="ممثل أولياء المنخرطين (2) — عضواً"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addLjnRow()">+ إضافة عضو</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 5: EQUIPMENT ═══ -->
+<div id="p-equip" class="page">
+  <div class="paper">
+    <div class="sec-h1">المحور الثالث — التجهيزات والوسائل المادية</div>
+
+    <div class="sec-h2">1 — فضاءات الترفيه والتسلية الرياضية بالمؤسسة</div>
+    <table>
+      <tr><td class="label">مكونات الفضاءات</td><td colspan="3"><input type="text" id="rec_compo" placeholder="ملعب، حديقة، مساحة ألعاب..."></td></tr>
+      <tr><td class="label">الموقع</td><td colspan="3"><input type="text" id="rec_loc"></td></tr>
+      <tr><td class="label">وسائل الترفيه الخارجية</td><td><div class="chk-group"><label><input type="radio" name="rec_out" value="موجودة"> موجودة</label><label><input type="radio" name="rec_out" value="غير موجودة"> غير موجودة</label></div></td>
+          <td class="label">النظافة الخارجية</td><td><div class="chk-group"><label><input type="radio" name="rec_clean" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="rec_clean" value="متوسطة"> متوسطة</label><label><input type="radio" name="rec_clean" value="سيئة"> سيئة</label></div></td></tr>
+      <tr><td class="label">الصيانة الخارجية</td><td colspan="3"><div class="chk-group"><label><input type="radio" name="rec_maint" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="rec_maint" value="متوسطة"> متوسطة</label><label><input type="radio" name="rec_maint" value="سيئة"> سيئة</label></div></td></tr>
+    </table>
+
+    <div class="sec-h2">2 — القاعات المخصصة للأنشطة (إحصاء الاستغلال)</div>
+    <table>
+      <tr><td class="label" style="width:60%">عدد القاعات المستغلة في النشاط الذاتي للمؤسسة</td><td><input type="number" min="0" id="halls_self"></td></tr>
+      <tr><td class="label">عدد القاعات المستغلة من طرف جمعية نشاطات الشباب</td><td><input type="number" min="0" id="halls_assoc1"></td></tr>
+      <tr><td class="label">عدد القاعات المستغلة من طرف جمعيات وهيئات أخرى</td><td><input type="number" min="0" id="halls_assoc2"></td></tr>
+      <tr><td class="label">عدد القاعات المستغلة من طرف النوادي الرياضية</td><td><input type="number" min="0" id="halls_clubs"></td></tr>
+    </table>
+
+    <div class="sec-h2">3 — وضعية فضاءات النشاط داخل المؤسسة</div>
+    <table>
+      <tr><td class="label" style="width:30%">المكاتب الإدارية الموجودة</td><td><div class="chk-group"><label><input type="radio" name="q_office" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_office" value="جيدة"> جيدة</label><label><input type="radio" name="q_office" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_office" value="ناقصة"> ناقصة</label></div></td></tr>
+      <tr><td class="label">من حيث الترتيب في الاستعمال</td><td><div class="chk-group"><label><input type="radio" name="q_order" value="جيد جدا"> جيد جدا</label><label><input type="radio" name="q_order" value="جيدة"> جيدة</label><label><input type="radio" name="q_order" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_order" value="ناقصة"> ناقصة</label></div></td></tr>
+      <tr><td class="label">من حيث الإنارة</td><td><div class="chk-group"><label><input type="radio" name="q_light" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_light" value="جيدة"> جيدة</label><label><input type="radio" name="q_light" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_light" value="ناقصة"> ناقصة</label></div></td></tr>
+      <tr><td class="label">حالة الطلاء الداخلي</td><td><div class="chk-group"><label><input type="radio" name="q_paintin" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_paintin" value="جيدة"> جيدة</label><label><input type="radio" name="q_paintin" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_paintin" value="ناقصة"> ناقصة</label></div></td></tr>
+      <tr><td class="label">حالة الطلاء الخارجي</td><td><div class="chk-group"><label><input type="radio" name="q_paintout" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_paintout" value="جيدة"> جيدة</label><label><input type="radio" name="q_paintout" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_paintout" value="ناقصة"> ناقصة</label></div></td></tr>
+      <tr><td class="label">حالة الأثاث الموجود</td><td><div class="chk-group"><label><input type="radio" name="q_furn" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_furn" value="جيدة"> جيدة</label><label><input type="radio" name="q_furn" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_furn" value="رديئة"> رديئة</label></div></td></tr>
+      <tr><td class="label">حالة العتاد البيداغوجي</td><td><div class="chk-group"><label><input type="radio" name="q_ped" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_ped" value="جيدة"> جيدة</label><label><input type="radio" name="q_ped" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_ped" value="مقبولة"> مقبولة</label></div></td></tr>
+      <tr><td class="label">التدفئة المائية العامة</td><td><div class="chk-group"><label><input type="radio" name="q_heat" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_heat" value="جيدة"> جيدة</label><label><input type="radio" name="q_heat" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_heat" value="منعدمة"> منعدمة</label></div></td></tr>
+      <tr><td class="label">التدفئة والمكيف الهوائي</td><td><div class="chk-group"><label><input type="radio" name="q_ac" value="موجود صالح"> موجود صالح</label><label><input type="radio" name="q_ac" value="موجود معطل"> موجود معطل</label><label><input type="radio" name="q_ac" value="غير موجود"> غير موجود</label><label><input type="radio" name="q_ac" value="لا تعمل"> لا تعمل</label></div></td></tr>
+      <tr><td class="label">الغاز والكهرباء</td><td><div class="chk-group"><label><input type="radio" name="q_gaz" value="متوفر وموصل"> متوفر وموصل</label><label><input type="radio" name="q_gaz" value="متوفر غير موصل"> متوفر غير موصل</label><label><input type="radio" name="q_gaz" value="غير متوفر"> غير متوفر</label></div></td></tr>
+      <tr><td class="label">الماء</td><td><div class="chk-group"><label><input type="radio" name="q_water" value="متوفر وموصل"> متوفر وموصل</label><label><input type="radio" name="q_water" value="متوفر غير موصل"> متوفر غير موصل</label><label><input type="radio" name="q_water" value="غير متوفر"> غير متوفر</label></div></td></tr>
+      <tr><td class="label">من حيث التهوية</td><td><div class="chk-group"><label><input type="radio" name="q_vent" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_vent" value="جيدة"> جيدة</label><label><input type="radio" name="q_vent" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_vent" value="منعدمة"> منعدمة</label></div></td></tr>
+      <tr><td class="label">من حيث النظافة (القاعات)</td><td><div class="chk-group"><label><input type="radio" name="q_cleanhall" value="جيدة جدا"> جيدة جدا</label><label><input type="radio" name="q_cleanhall" value="جيدة"> جيدة</label><label><input type="radio" name="q_cleanhall" value="متوسطة"> متوسطة</label><label><input type="radio" name="q_cleanhall" value="ناقصة"> ناقصة</label></div></td></tr>
+      <tr><td class="label">المرشات المائية (حالتها)</td><td><div class="chk-group"><label><input type="radio" name="q_sprink" value="موجودة حالة جيدة"> موجودة، حالة جيدة</label><label><input type="radio" name="q_sprink" value="موجودة غير جيدة"> موجودة، غير جيدة</label><label><input type="radio" name="q_sprink" value="غير موجودة"> غير موجودة</label></div></td></tr>
+      <tr><td class="label">مصاعد آلية (حالتها)</td><td><div class="chk-group"><label><input type="radio" name="q_lift" value="موجودة حالة جيدة"> موجودة، حالة جيدة</label><label><input type="radio" name="q_lift" value="موجودة غير جيدة"> موجودة، غير جيدة</label><label><input type="radio" name="q_lift" value="غير موجودة"> غير موجودة</label></div></td></tr>
+      <tr><td class="label">المقرات الموجودة بالمؤسسة</td><td><div class="chk-group"><label><input type="radio" name="q_hq" value="موجودة مستغلة"> موجودة، مستغلة</label><label><input type="radio" name="q_hq" value="موجودة غير مستغلة"> موجودة، غير مستغلة</label></div></td></tr>
+      <tr><td class="label">ساحات التخييم</td><td><div class="chk-group"><label><input type="radio" name="q_camp" value="موجودة مستغلة"> موجودة، مستغلة</label><label><input type="radio" name="q_camp" value="موجودة غير مستغلة"> موجودة، غير مستغلة</label><label><input type="radio" name="q_camp" value="غير موجودة"> غير موجودة</label></div></td></tr>
+    </table>
+
+    <div class="sec-h2">4 — أ- وضعية التجهيزات البيداغوجية المتوفرة</div>
+    <table class="tbl-blue">
+      <thead><tr><th>التجهيز / الوسيلة</th><th>متوفر</th><th>الحالة</th><th>العدد</th><th>الملاحظات</th></tr></thead>
+      <tbody id="tbl-equip-body">
+        <tr><td class="label">أجهزة إعلام آلي / حاسوب</td><td><div class="chk-group" style="justify-content:center"><label><input type="radio" name="eq1" value="نعم"> نعم</label><label><input type="radio" name="eq1" value="لا"> لا</label></div></td><td><select><option>جيد</option><option>متوسط</option><option>رديء</option></select></td><td><input type="number" min="0" style="width:60px"></td><td><input type="text"></td></tr>
+        <tr><td class="label">جهاز عرض / Data show</td><td><div class="chk-group" style="justify-content:center"><label><input type="radio" name="eq2" value="نعم"> نعم</label><label><input type="radio" name="eq2" value="لا"> لا</label></div></td><td><select><option>جيد</option><option>متوسط</option><option>رديء</option></select></td><td><input type="number" min="0" style="width:60px"></td><td><input type="text"></td></tr>
+        <tr><td class="label">أدوات موسيقية</td><td><div class="chk-group" style="justify-content:center"><label><input type="radio" name="eq3" value="نعم"> نعم</label><label><input type="radio" name="eq3" value="لا"> لا</label></div></td><td><select><option>جيد</option><option>متوسط</option><option>رديء</option></select></td><td><input type="number" min="0" style="width:60px"></td><td><input type="text"></td></tr>
+        <tr><td class="label">معدات رياضية</td><td><div class="chk-group" style="justify-content:center"><label><input type="radio" name="eq4" value="نعم"> نعم</label><label><input type="radio" name="eq4" value="لا"> لا</label></div></td><td><select><option>جيد</option><option>متوسط</option><option>رديء</option></select></td><td><input type="number" min="0" style="width:60px"></td><td><input type="text"></td></tr>
+        <tr><td class="label">أدوات فنية ورسم</td><td><div class="chk-group" style="justify-content:center"><label><input type="radio" name="eq5" value="نعم"> نعم</label><label><input type="radio" name="eq5" value="لا"> لا</label></div></td><td><select><option>جيد</option><option>متوسط</option><option>رديء</option></select></td><td><input type="number" min="0" style="width:60px"></td><td><input type="text"></td></tr>
+        <tr><td class="label">مكتبة ودوريات</td><td><div class="chk-group" style="justify-content:center"><label><input type="radio" name="eq6" value="نعم"> نعم</label><label><input type="radio" name="eq6" value="لا"> لا</label></div></td><td><select><option>جيد</option><option>متوسط</option><option>رديء</option></select></td><td><input type="number" min="0" style="width:60px"></td><td><input type="text"></td></tr>
+      </tbody>
+    </table>
+
+    <div class="sec-h2">5 — ب- الوسائل والتجهيزات البيداغوجية المطلوبة</div>
+    <table id="tbl-needs" class="tbl-orange">
+      <thead><tr><th>#</th><th>الوسيلة / التجهيز المطلوب</th><th>العدد</th><th>التخصيص (النادي/النشاط)</th><th>الغرض</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="number" min="0" style="width:60px"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addNeedsRow()">+ إضافة وسيلة مطلوبة</button>
+
+    <div class="sec-h2">6 — ج- العتاد والوسائل الغير مستغلة</div>
+    <table id="tbl-unused" class="tbl-blue">
+      <thead><tr><th>#</th><th>العتاد الغير مستغل</th><th>حالة العتاد</th><th>العدد</th><th>العتاد المطلوب للتبديل</th><th>العدد</th><th>الغرض من الطلب</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><select><option>جيد</option><option>متوسط</option><option>رديء</option></select></td><td><input type="number" min="0" style="width:55px"></td><td><input type="text"></td><td><input type="number" min="0" style="width:55px"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-unused',7)">+ إضافة عتاد غير مستغل</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 5-bis: SECURITY PLAN ═══ -->
+<div id="p-security" class="page">
+  <div class="paper">
+    <div class="sec-h1">المحور الرابع — الخطة الأمنية للمؤسسة</div>
+
+    <div class="sec-h2">1 — نقاط المراقبة والحراسة</div>
+    <table id="tbl-secpts" class="tbl-blue">
+      <thead><tr><th>#</th><th>نقطة المراقبة / الموقع</th><th>نوع التغطية (كاميرا / حارس)</th><th>التوقيت (نهاري/ليلي)</th><th>الجهة المسؤولة</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" value="المدخل الرئيسي"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>2</td><td><input type="text" value="محيط السياج الخارجي"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-secpts',5)">+ إضافة نقطة مراقبة</button>
+
+    <div class="sec-h2">2 — مخارج الطوارئ وخطة الإخلاء</div>
+    <table>
+      <tr><td class="label">عدد مخارج الطوارئ</td><td><input type="number" min="0" id="sec_exits" style="width:80px"></td><td class="label">علامات إشارة الإخلاء</td><td><div class="chk-group"><label><input type="radio" name="sec_signs" value="متوفرة"> متوفرة</label><label><input type="radio" name="sec_signs" value="غير متوفرة"> غير متوفرة</label></div></td></tr>
+      <tr><td class="label">نقطة التجمع الآمن</td><td colspan="3"><input type="text" id="sec_meet" placeholder="تحديد موقع نقطة التجمع خارج المبنى"></td></tr>
+      <tr><td class="label">آخر تمرين إخلاء (تاريخ)</td><td><input type="date" id="sec_drill_date"></td><td class="label">عدد المشاركين في التمرين</td><td><input type="number" min="0" id="sec_drill_nb"></td></tr>
+    </table>
+    <table><tr><td><textarea id="sec_plan_text" rows="3" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="وصف تفصيلي لخطة الإخلاء ومسارات الهروب حسب كل قاعة..."></textarea></td></tr></table>
+
+    <div class="sec-h2">3 — وسائل الوقاية من الحريق</div>
+    <table>
+      <tr><td class="label">مطافئ الحريق</td><td><input type="number" min="0" id="sec_ext_nb" style="width:80px"> العدد</td><td class="label">تاريخ آخر فحص/تعبئة</td><td><input type="date" id="sec_ext_date"></td></tr>
+      <tr><td class="label">أجهزة كشف الدخان</td><td><div class="chk-group"><label><input type="radio" name="sec_smoke" value="متوفرة"> متوفرة</label><label><input type="radio" name="sec_smoke" value="غير متوفرة"> غير متوفرة</label></div></td><td class="label">صندوق الإسعافات الأولية</td><td><div class="chk-group"><label><input type="radio" name="sec_firstaid" value="متوفر"> متوفر</label><label><input type="radio" name="sec_firstaid" value="غير متوفر"> غير متوفر</label></div></td></tr>
+    </table>
+
+    <div class="sec-h2">4 — التنسيق الأمني مع الجهات المختصة</div>
+    <table id="tbl-seccoord" class="tbl-orange">
+      <thead><tr><th>#</th><th>الجهة (الحماية المدنية / الأمن الوطني / الدرك...)</th><th>نوع التنسيق</th><th>رقم الهاتف / المرجع</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" value="الحماية المدنية"></td><td><input type="text"></td><td><input type="text" value="14"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>2</td><td><input type="text" value="الأمن الوطني / الدرك الوطني"></td><td><input type="text"></td><td><input type="text" value="17 / 1548"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>3</td><td><input type="text" value="مصالح الإسعاف الطبي (SAMU)"></td><td><input type="text"></td><td><input type="text" value="16"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-seccoord',4)">+ إضافة جهة تنسيق</button>
+
+    <div class="sec-h2">5 — أرقام الطوارئ الخاصة بالمؤسسة</div>
+    <table>
+      <tr><td class="label">المسؤول الأمني بالمؤسسة</td><td><input type="text" id="sec_resp_nom"></td><td class="label">هاتف المسؤول الأمني</td><td><input type="tel" id="sec_resp_tel"></td></tr>
+      <tr><td class="label">حارس الليل</td><td><input type="text" id="sec_gard_nom"></td><td class="label">هاتف حارس الليل</td><td><input type="tel" id="sec_gard_tel"></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ PAGE 6: BILAN ═══ -->
+<div id="p-bilan" class="page">
+  <div class="paper">
+    <div class="sec-h1">مخطط العمل — حصيلة الموسم السابق</div>
+
+    <table>
+      <tr><td class="label" style="width:40%">إجمالي عدد المنخرطين بالموسم السابق إلى غاية تاريخ</td><td><input type="date" id="bilan_date_ref"></td><td class="label">الإجمالي</td><td><input type="number" min="0" id="bilan_total_adh"></td></tr>
+    </table>
+
+    <div class="sec-h2">أ — حصيلة الأنشطة الدائمة (الموسم السابق)</div>
+    <table id="tbl-bilan-perm" class="tbl-blue">
+      <thead><tr><th>#</th><th>اسم النادي / النشاط</th><th>عدد النوادي</th><th>عدد المنخرطين ذكور</th><th>عدد المنخرطين إناث</th><th>المجموع</th><th>المؤطر</th><th>ملاحظات</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="number" min="0" style="width:55px"></td><td><input type="number" min="0" class="sum-input" oninput="sumRow(this)"></td><td><input type="number" min="0" class="sum-input" oninput="sumRow(this)"></td><td class="sum-cell">0</td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addBilanRow('tbl-bilan-perm')">+ إضافة نشاط دائم</button>
+
+    <div class="sec-h2">ب — حصيلة الأنشطة المؤقتة والترفيهية</div>
+    <table id="tbl-bilan-temp" class="tbl-orange">
+      <thead><tr><th>#</th><th>تسمية النشاط</th><th>تاريخ الإنجاز</th><th>عدد المستفيدين</th><th>المؤطر</th><th>النتائج</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="date"></td><td><input type="number" min="0"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addTempBilanRow()">+ إضافة نشاط مؤقت</button>
+
+    <div class="sec-h2">ج — المشاركة في المسابقات والتظاهرات الخارجية</div>
+    <table id="tbl-bilan-comp" class="tbl-green">
+      <thead><tr><th>#</th><th>نوع التظاهرة</th><th>الجهة المنظمة</th><th>المستوى</th><th>النتيجة</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><select><option>محلي</option><option>ولائي</option><option>جهوي</option><option>وطني</option></select></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addCompRow()">+ إضافة تظاهرة</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 7: MOUDAWANA ═══ -->
+<div id="p-moud" class="page">
+  <div class="paper">
+    <div class="sec-h1">الجزء الثالث — مخطط العمل — البرنامج (المدونة)</div>
+    <div class="sec-h2">أ — الأنشطة الدائمة المبرمجة (وفق مدونة النشاطات)</div>
+
+    <div class="moud-selector no-print">
+      <span style="font-weight:700;white-space:nowrap">اختر من المدونة:</span>
+      <select id="mField" onchange="updateNomDb()" style="min-width:200px">
+        <option value="">-- الميدان --</option>
+        <option value="1">الميدان 1 — العلوم والتكنولوجيا والرقمنة</option>
+        <option value="2">الميدان 2 — الإبداع الفني والثقافي</option>
+        <option value="3">الميدان 3 — الرياضة والترفيه وسياحة الشباب</option>
+        <option value="4">الميدان 4 — الدعم النفسي والوقاية الصحية</option>
+        <option value="5">الميدان 5 — الأنشطة الجوارية والتطوع</option>
+        <option value="6">الميدان 6 — تعزيز قدرات الشباب والتكوين</option>
+      </select>
+      <select id="sAct" style="min-width:220px"><option value="">-- النشاط --</option></select>
+      <button onclick="pushNomAct()">+ إضافة للبرنامج</button>
+    </div>
+
+    <table id="tblActs" class="tbl-blue">
+      <thead><tr><th>رمز المدونة</th><th>اسم النشاط / النادي</th><th>الأهداف التربوية</th><th>الفئة العمرية</th><th>شروط الانخراط</th><th>التوقيت الأسبوعي</th><th>رسوم الانخراط (دج)</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button class="btn-add" onclick="addManualAct()">+ إضافة نشاط يدوياً</button>
+
+    <div class="sec-h2">ب — الأنشطة المؤقتة والترفيه والهواء الطلق</div>
+    <table id="tbl-temp-prog" class="tbl-orange">
+      <thead><tr><th>#</th><th>تسمية النشاط</th><th>الفترة / التاريخ</th><th>الجمهور المستهدف</th><th>شروط الاستفادة</th><th>مبلغ المشاركة</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="number" min="0" value="0"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addTempProg()">+ إضافة نشاط مؤقت</button>
+
+    <div class="sec-h2">ج — الرزنامة المتوقعة لنشاطات الإعلام والاتصال والاستقبال</div>
+    <table id="tbl-info-prog" class="tbl-green">
+      <thead><tr><th>#</th><th>نوع العملية</th><th>الفترة الزمنية</th><th>التاريخ المتوقع</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="date"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-info-prog',6)">+ إضافة عملية إعلامية</button>
+
+    <div class="sec-h2">د — الرزنامة المتوقعة لنشاط خلية الإصغاء ووقاية صحة الشباب</div>
+    <table id="tbl-listen-prog" class="tbl-orange">
+      <thead><tr><th>#</th><th>نوع العملية</th><th>الفترة الزمنية</th><th>التاريخ المتوقع</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="date"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-listen-prog',6)">+ إضافة عملية وقائية</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 8: ACTIONS ═══ -->
+<div id="p-actions" class="page">
+  <div class="paper">
+    <div class="sec-h1">الأنشطة والعمليات المبرمجة</div>
+
+    <div class="sec-h2">أ — برنامج الرحلات والتبادلات الشبابية</div>
+    <table id="tbl-trips" class="tbl-green">
+      <thead><tr><th>#</th><th>نوع الرحلة / التبادل</th><th>الوجهة</th><th>الفترة</th><th>الفئة المستهدفة</th><th>عدد المشاركين</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="number" min="0"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addTripRow()">+ إضافة رحلة</button>
+
+    <div class="sec-h2">أ مكرر — الرزنامة المتوقعة لتنظيم النشاطات الرياضية والتسلية</div>
+    <table id="tbl-sport-prog" class="tbl-blue">
+      <thead><tr><th>#</th><th>نوع العملية</th><th>الفترة الزمنية</th><th>التاريخ المتوقع</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="date"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-sport-prog',6)">+ إضافة نشاط رياضي</button>
+
+    <div class="sec-h2">ب — برنامج الاحتفالات بالأعياد الوطنية والدينية</div>
+    <table id="tbl-fetes" class="tbl-orange">
+      <thead><tr><th>#</th><th>المناسبة</th><th>التاريخ</th><th>نوع الفعالية المبرمجة</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" value="ذكرى اندلاع الثورة التحريرية"></td><td><input type="text" value="01 نوفمبر"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>2</td><td><input type="text" value="ذكرى وقف إطلاق النار"></td><td><input type="text" value="19 مارس"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>3</td><td><input type="text" value="عيد الاستقلال"></td><td><input type="text" value="05 جويلية"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addFeteRow()">+ إضافة مناسبة</button>
+
+    <div class="sec-h2">ج — المشاركة في المسابقات والتظاهرات الوطنية</div>
+    <table id="tbl-compet" class="tbl-blue">
+      <thead><tr><th>#</th><th>نوع التظاهرة</th><th>الميدان</th><th>المستوى</th><th>فترة التحضير</th><th>عدد المشاركين</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><select><option>محلي</option><option>ولائي</option><option>جهوي</option><option>وطني</option></select></td><td><input type="text"></td><td><input type="number" min="0"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addCompetRow()">+ إضافة تظاهرة</button>
+
+    <div class="sec-h2">د — خدمات OHB (خارج الميزانية)</div>
+    <table id="tbl-ohb" class="tbl-orange">
+      <thead><tr><th>#</th><th>نوع الخدمة</th><th>الفضاء المستخدَم</th><th>الفئة المستهدفة</th><th>شروط الاستفادة</th><th>مبلغ الخدمة (دج)</th><th>ملاحظات</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="number" min="0" value="0"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addOhbRow()">+ إضافة خدمة OHB</button>
+
+    <div class="sec-h2">هـ — النشاطات المقترح تأطيرها من طرف الحركة الجمعوية (في إطار التعاقد)</div>
+    <table id="tbl-assoc-proposed" class="tbl-green">
+      <thead><tr><th>#</th><th>نوع النشاط</th><th>الجمعية المؤطرة</th><th>طابع نشاط الجمعية</th><th>المؤهلات المطلوبة للتأطير</th><th>أسباب الشراكة</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-assoc-proposed',6)">+ إضافة اقتراح شراكة</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 9: PEDAGOGICAL ═══ -->
+<div id="p-ped" class="page">
+  <div class="paper">
+    <div class="sec-h1">المحور الثالث — التنظيم البيداغوجي</div>
+
+    <div class="sec-h2">0 — اللجنة البيداغوجية للمؤسسة</div>
+    <table>
+      <tr><td class="label">هل اللجنة موجودة؟</td><td><div class="chk-group"><label><input type="radio" name="ljn_exist" value="موجودة"> موجودة</label><label><input type="radio" name="ljn_exist" value="غير موجودة"> غير موجودة</label></div></td>
+          <td class="label">مدى فعالية اللجنة</td><td><div class="chk-group"><label><input type="radio" name="ljn_eff" value="فعالة"> فعالة</label><label><input type="radio" name="ljn_eff" value="غير فعالة"> غير فعالة</label></div></td></tr>
+      <tr><td class="label">تاريخ محضر التنصيب</td><td><input type="date" id="ljn_date_install"></td>
+          <td class="label">مقرر الإنشاء (الرقم والتاريخ)</td><td><input type="text" id="ljn_decision"></td></tr>
+      <tr><td class="label">أسباب عدم تفعيل عمل اللجنة (إن وجدت)</td><td colspan="3"><input type="text" id="ljn_reasons"></td></tr>
+    </table>
+
+    <div class="sec-h2">1 — نقطة إعلام الشباب (استقبال وتوجيه، إعلام رقمي)</div>
+    <table>
+      <tr><td class="label">هل تتوفر نقطة الإعلام؟</td><td><div class="chk-group"><label><input type="radio" name="pij" value="نعم"> نعم</label><label><input type="radio" name="pij" value="لا"> لا</label></div></td>
+          <td class="label">وضعيتها</td><td><div class="chk-group"><label><input type="radio" name="pij_state" value="مفعلة"> مفعلة</label><label><input type="radio" name="pij_state" value="غير مفعلة"> غير مفعلة</label></div></td></tr>
+      <tr><td class="label">خلية الاستقبال والتوجيه (الأسماء والمؤهلات)</td><td colspan="3"><input type="text" id="pij_agents" placeholder="أسماء القائمين والمكلفين ومؤهلاتهم"></td></tr>
+      <tr><td class="label">خلية تنظيم التظاهرات والفعاليات (الأسماء والمؤهلات)</td><td colspan="3"><input type="text" id="pij_events_agents"></td></tr>
+      <tr><td class="label">خلية الإعلام السمعي البصري والترويج الرقمي (الأسماء والمؤهلات)</td><td colspan="3"><input type="text" id="pij_media_agents"></td></tr>
+    </table>
+    <div class="sec-h3">أنشطة نقطة إعلام الشباب:</div>
+    <table>
+      <tr><td class="label">تنظيم مختلف التظاهرات والفعاليات</td><td><div class="chk-group"><label><input type="radio" name="pij_act1" value="مفعل"> مفعل</label><label><input type="radio" name="pij_act1" value="غير مفعل"> غير مفعل</label></div></td>
+          <td class="label">تحيين وإثراء المعطيات</td><td><div class="chk-group"><label><input type="radio" name="pij_act2" value="مفعل"> مفعل</label><label><input type="radio" name="pij_act2" value="غير مفعل"> غير مفعل</label></div></td></tr>
+      <tr><td class="label">الترويج لأنشطة المؤسسة</td><td><div class="chk-group"><label><input type="radio" name="pij_act3" value="مفعل"> مفعل</label><label><input type="radio" name="pij_act3" value="غير مفعل"> غير مفعل</label></div></td>
+          <td class="label">إنجاز الدعائم الإعلامية</td><td><div class="chk-group"><label><input type="radio" name="pij_act4" value="مفعل"> مفعل</label><label><input type="radio" name="pij_act4" value="غير مفعل"> غير مفعل</label></div></td></tr>
+    </table>
+
+    <div class="sec-h2">2 — خلية الإصغاء ووقاية صحة الشباب (محاربة الآفات الاجتماعية)</div>
+    <table>
+      <tr><td class="label">هل تتوفر الخلية؟</td><td><div class="chk-group"><label><input type="radio" name="cel" value="نعم"> نعم</label><label><input type="radio" name="cel" value="لا"> لا</label></div></td></tr>
+      <tr><td class="label">القائمون عليها ومؤهلاتهم</td><td><input type="text" id="cel_agents"></td></tr>
+      <tr><td class="label">الأيام التحسيسية والتظاهرات</td><td><div class="chk-group"><label><input type="radio" name="cel_days" value="مفعلة"> مفعلة</label><label><input type="radio" name="cel_days" value="غير مفعلة"> غير مفعلة</label></div> العدد المبرمج: <input type="number" min="0" id="cel_nb" style="width:70px"></td></tr>
+      <tr><td class="label">إنجاز الدعائم الإعلامية لصحة الشباب</td><td><div class="chk-group"><label><input type="radio" name="cel_supports" value="مفعلة"> مفعلة</label><label><input type="radio" name="cel_supports" value="غير مفعلة"> غير مفعلة</label></div> العدد المبرمج: <input type="number" min="0" id="cel_supports_nb" style="width:70px"></td></tr>
+      <tr><td class="label">تشخيص الحالات المختلفة</td><td>عدد الحالات المفعّل: <input type="number" min="0" id="cel_cases_active" style="width:70px"> / عدد الحالات غير المفعّل: <input type="number" min="0" id="cel_cases_inactive" style="width:70px"></td></tr>
+    </table>
+
+    <div class="sec-h2">3 — النوادي الشبابية (Clubs)</div>
+    <table>
+      <tr><td class="label">هل توجد نوادٍ؟</td><td><div class="chk-group"><label><input type="radio" name="clubs" value="نعم"> نعم</label><label><input type="radio" name="clubs" value="لا"> لا</label></div></td><td class="label">عدد النوادي</td><td><input type="number" min="0" id="clubs_nb" style="width:80px"></td></tr>
+      <tr><td class="label">أوقات عمل النوادي</td><td colspan="3"><div class="chk-group"><label><input type="checkbox" name="clubs_time" value="صباحية"> الفترة الصباحية</label><label><input type="checkbox" name="clubs_time" value="مسائية"> الفترة المسائية</label><label><input type="checkbox" name="clubs_time" value="ليلية"> الفترة الليلية</label></div></td></tr>
+      <tr><td class="label">المنخرطون — ذكور</td><td><input type="number" min="0" id="clubs_m"></td><td class="label">المنخرطون — إناث</td><td><input type="number" min="0" id="clubs_f"></td></tr>
+      <tr><td class="label">وضعية الاتفاقية مع الجمعيات المؤطرة للنوادي</td><td><div class="chk-group"><label><input type="radio" name="clubs_conv" value="موجودة"> موجودة</label><label><input type="radio" name="clubs_conv" value="غير موجودة"> غير موجودة</label></div></td><td class="label">عددها</td><td><input type="number" min="0" id="clubs_conv_nb" style="width:70px"></td></tr>
+    </table>
+
+    <div class="sec-h2">4 — جلسات الحوار والاستماع إلى الشباب</div>
+    <table>
+      <tr><td class="label">هل هي مبرمجة؟</td><td><div class="chk-group"><label><input type="radio" name="diag_exist" value="موجودة"> موجودة</label><label><input type="radio" name="diag_exist" value="غير موجودة"> غير موجودة</label></div></td>
+          <td class="label">عدد الجلسات المتوقعة</td><td><input type="number" min="0" id="diag_nb" style="width:80px"></td></tr>
+      <tr><td class="label">الجمهور المستهدف</td><td colspan="3"><input type="text" id="diag_pub"></td></tr>
+    </table>
+
+    <div class="sec-h2">5 — المشاريع البيداغوجية للمنشطين</div>
+    <table>
+      <tr><td class="label">عدد المشاريع المصادق عليها</td><td><input type="number" min="0" id="proj_valid" style="width:80px"></td><td class="label">عدد المشاريع غير المصادق عليها</td><td><input type="number" min="0" id="proj_invalid" style="width:80px"></td></tr>
+    </table>
+    <table id="tbl-proj" class="tbl-blue">
+      <thead><tr><th>#</th><th>اسم المنشط</th><th>عنوان المشروع البيداغوجي</th><th>الميدان</th><th>تاريخ المصادقة</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="date"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addProjRow()">+ إضافة مشروع بيداغوجي</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 9-bis: TALENT SCOUTING ═══ -->
+<div id="p-talent" class="page">
+  <div class="paper">
+    <div class="sec-h1">اكتشاف المواهب الشابة والتكفل بها</div>
+
+    <div class="sec-h2">1 — آليات الاكتشاف والاستقطاب</div>
+    <div class="chk-group">
+      <label><input type="checkbox" name="talent_ch"> منصات "افتح مسرحك/مختبرك"</label>
+      <label><input type="checkbox" name="talent_ch"> كشافة المواهب (زيارات المدارس والأحياء)</label>
+      <label><input type="checkbox" name="talent_ch"> مسابقات التحدي الموجهة</label>
+      <label><input type="checkbox" name="talent_ch"> التعاون مع أساتذة المدارس والجامعات</label>
+      <label><input type="checkbox" name="talent_ch"> وسائل التواصل الاجتماعي</label>
+    </div>
+    <table><tr><td><textarea id="talent_desc" rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="تفاصيل إضافية حول آليات الاكتشاف المعتمدة..."></textarea></td></tr></table>
+
+    <div class="sec-h2">2 — سجل المواهب المكتشفة والتكفل بها</div>
+    <table id="tbl-talent" class="tbl-green">
+      <thead><tr><th>#</th><th>الاسم واللقب</th><th>السن</th><th>مجال الموهبة</th><th>النادي / النشاط</th><th>نوع التكفل (تكوين/دعم/توجيه)</th><th>المرافق المكلف</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="number" min="0" style="width:55px"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-talent',7)">+ إضافة موهبة</button>
+
+    <div class="sec-h2">3 — عناصر تحفيز الانخراط والولاء</div>
+    <div class="chk-group">
+      <label><input type="checkbox" name="incent_ch"> العضوية المتدرجة والمزايا</label>
+      <label><input type="checkbox" name="incent_ch"> برامج الإحالة</label>
+      <label><input type="checkbox" name="incent_ch"> برامج التقدير والشهادات</label>
+      <label><input type="checkbox" name="incent_ch"> العضوية المزدوجة بين المؤسسات</label>
+      <label><input type="checkbox" name="incent_ch"> فرص تدريب متقدمة (ولائي/وطني)</label>
+      <label><input type="checkbox" name="incent_ch"> ربط بالجهات المتخصصة (شركات/جامعات/أندية)</label>
+    </div>
+
+    <div class="sec-h2">4 — الربط بالجهات المتخصصة الداعمة</div>
+    <table id="tbl-partners-talent" class="tbl-orange">
+      <thead><tr><th>#</th><th>الجهة (شركة / جامعة / نادٍ رياضي...)</th><th>نوع الدعم المقدَّم</th><th>عدد المستفيدين</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="number" min="0"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-partners-talent',4)">+ إضافة جهة داعمة</button>
+
+    <div class="sec-h2">5 — آليات التغذية الراجعة من المنخرطين</div>
+    <div class="chk-group">
+      <label><input type="checkbox" name="fb_ch"> المنصة الرقمية لتسيير مؤسسات الشباب</label>
+      <label><input type="checkbox" name="fb_ch"> استبيانات إلكترونية</label>
+      <label><input type="checkbox" name="fb_ch"> تقارير اللجان البيداغوجية</label>
+      <label><input type="checkbox" name="fb_ch"> صندوق الاقتراحات</label>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 10: ASSOCIATIONS ═══ -->
+<div id="p-assoc" class="page">
+  <div class="paper">
+    <div class="sec-h1">الجمعيات الناشطة داخل المؤسسة</div>
+
+    <div class="sec-h2">أ — الجمعيات المتعاقدة مع الديوان</div>
+    <table id="tbl-assoc-conv" class="tbl-blue">
+      <thead><tr><th>#</th><th>اسم الجمعية (كاملاً)</th><th>رئيس الجمعية</th><th>طابع الجمعية</th><th>رقم وتاريخ الاعتماد</th><th>الهيئة المانحة للاعتماد</th><th>رقم وتاريخ الاتفاقية</th><th>النشاطات المتعاقد عليها</th><th>مؤهلات المنشط</th><th>عدد المنخرطين (ذكور / إناث / المجموع)</th><th></th></tr></thead>
+      <tbody><tr>
+        <td>1</td>
+        <td><input type="text" placeholder="اسم الجمعية"></td>
+        <td><input type="text" placeholder="الاسم واللقب"></td>
+        <td><select><option>محلية</option><option>ولائية</option><option>ما بين الولايات</option><option>وطنية</option></select></td>
+        <td><input type="text" placeholder="رقم الاعتماد" style="display:block;margin-bottom:4px"><input type="date" title="تاريخ الاعتماد/التجديد" style="display:block"></td>
+        <td><input type="text" placeholder="الهيئة المانحة"></td>
+        <td><input type="text" placeholder="رقم الاتفاقية" style="display:block;margin-bottom:4px"><input type="date" title="تاريخ الاتفاقية" style="display:block"></td>
+        <td><input type="text" placeholder="النشاطات المتعاقد عليها"></td>
+        <td><input type="text" placeholder="مؤهلات المنشط"></td>
+        <td><div class="chk-group" style="justify-content:center;flex-wrap:nowrap;gap:4px">ذ<input type="number" min="0" class="sum-input" oninput="sumRow(this)" style="width:50px">إ<input type="number" min="0" class="sum-input" oninput="sumRow(this)" style="width:50px">=<span class="sum-cell" style="min-width:24px">0</span></div></td>
+        <td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td>
+      </tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addAssocConvRow()">+ إضافة جمعية متعاقدة</button>
+
+    <div class="sec-h2">ب — الجمعيات الناشطة غير المتعاقدة</div>
+    <table id="tbl-assoc-libre" class="tbl-orange">
+      <thead><tr><th>#</th><th>اسم الجمعية</th><th>رئيس الجمعية</th><th>رقم الاعتماد</th><th>طابع الجمعية</th><th>نوع النشاط</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><select><option>محلية</option><option>ولائية</option><option>وطنية</option></select></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addAssocLibreRow()">+ إضافة جمعية غير متعاقدة</button>
+
+    <div class="sec-h2">ج — قائمة المكاتب والفضاءات والعتاد المستغل من طرف الجمعيات الناشطة</div>
+    <table id="tbl-assoc-spaces" class="tbl-green">
+      <thead><tr><th>#</th><th>تعيين الفضاءات</th><th>اسم الجمعية</th><th>تاريخ بداية الاستغلال</th><th>تعيين العتاد أو التجهيز</th><th>رقم الجرد</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="date"></td><td><input type="text"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-assoc-spaces',6)">+ إضافة فضاء مستغل</button>
+
+    <div class="sec-h2">د — وضعية الفضاءات الرياضية وحالة استعمالها من طرف النوادي والجمعيات</div>
+    <table id="tbl-assoc-sport" class="tbl-blue">
+      <thead><tr><th>#</th><th>اسم الجمعية</th><th>النشاط الرياضي</th><th>تعيين الفضاءات</th><th>اسم ولقب المؤطر</th><th>عدد الحصص/الأسبوع</th><th></th></tr></thead>
+      <tbody><tr><td>1</td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td><td><input type="number" min="0" style="width:60px"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow('tbl-assoc-sport',6)">+ إضافة فضاء رياضي</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 11: BUDGET ═══ -->
+<div id="p-budget" class="page">
+  <div class="paper">
+    <div class="sec-h1">الجزء الرابع — الميزانية التقديرية</div>
+
+    <div class="sec-h2">جدول 1 — النفقات التقديرية</div>
+    <table id="tbl-exp" class="tbl-orange">
+      <thead><tr><th>#</th><th>البند الرئيسي</th><th>التفاصيل / البند الفرعي</th><th>المبلغ التقديري (دج)</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" value="مصاريف التشغيل"></td><td><input type="text" value="فواتير الماء والكهرباء والغاز"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>2</td><td><input type="text" value="مصاريف التشغيل"></td><td><input type="text" value="خدمات الاتصالات والإنترنت"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>3</td><td><input type="text" value="مصاريف التشغيل"></td><td><input type="text" value="خدمات الصيانة والتصليح"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>4</td><td><input type="text" value="مصاريف التشغيل"></td><td><input type="text" value="التأطير بالتوقيت الجزئي"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>5</td><td><input type="text" value="مصاريف التشغيل"></td><td><input type="text" value="التوثيق والطباعة"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>6</td><td><input type="text" value="مصاريف الأنشطة"></td><td><input type="text" value="تكاليف ورشات العمل والنوادي"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>7</td><td><input type="text" value="مصاريف الأنشطة"></td><td><input type="text" value="تكاليف الرحلات والتبادلات"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>8</td><td><input type="text" value="مصاريف الأنشطة"></td><td><input type="text" value="تكاليف الفعاليات الثقافية والفنية والعروض"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>9</td><td><input type="text" value="مصاريف الأنشطة"></td><td><input type="text" value="جوائز وهدايا ومستلزمات"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>10</td><td><input type="text" value="مصاريف الأنشطة"></td><td><input type="text" value="إكراميات الاستقبال للمنخرطين"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>11</td><td><input type="text" value="مصاريف الأنشطة"></td><td><input type="text" value="النقل - الإطعام - الإيواء"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>12</td><td><input type="text" value="مصاريف التجهيزات"></td><td><input type="text" value="شراء تجهيزات مكتبية"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>13</td><td><input type="text" value="مصاريف التجهيزات"></td><td><input type="text" value="شراء معدات رياضية وثقافية"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>14</td><td><input type="text" value="مصاريف التجهيزات"></td><td><input type="text" value="صيانة وتصليح التجهيزات"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>15</td><td><input type="text" value="مصاريف متنوعة"></td><td><input type="text" value="مصاريف إدارية متفرقة"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>16</td><td><input type="text" value="مصاريف متنوعة"></td><td><input type="text" value="مصاريف أخرى وغير متوقعة"></td><td><input type="number" min="0" class="c-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addExpRow()">+ إضافة بند مصروف</button>
+    <div class="budget-total">إجمالي النفقات التقديرية: <span id="totalExp">0</span> دج</div>
+
+    <div class="sec-h2" style="margin-top:1.5rem">جدول 2 — الإيرادات التقديرية (بعنوان الموسم التنشيطي السابق)</div>
+    <table id="tbl-rec" class="tbl-green">
+      <thead><tr><th>#</th><th>مصدر الإيراد</th><th>نوع النشاط / الخدمة</th><th>المبلغ التقديري (دج)</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" value="حقوق الانخراط"></td><td><input type="text"></td><td><input type="number" min="0" class="r-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>2</td><td><input type="text" value="المشاركة في النشاطات"></td><td><input type="text"></td><td><input type="number" min="0" class="r-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>3</td><td><input type="text" value="الإيواء"></td><td><input type="text"></td><td><input type="number" min="0" class="r-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>4</td><td><input type="text" value="الإطعام"></td><td><input type="text"></td><td><input type="number" min="0" class="r-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>5</td><td><input type="text" value="مساهمة الجمعيات المتعاقدة"></td><td><input type="text"></td><td><input type="number" min="0" class="r-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>6</td><td><input type="text" value="خدمات OHB"></td><td><input type="text"></td><td><input type="number" min="0" class="r-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>7</td><td><input type="text" value="خدمات متنوعة"></td><td><input type="text"></td><td><input type="number" min="0" class="r-val" value="0" oninput="calcBudget()"></td><td><button class="btn-dup" onclick="duplicateRow(this);calcBudget()" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this);calcBudget()" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addRecRow()">+ إضافة مصدر إيراد</button>
+    <div class="budget-total" style="background:var(--green)">إجمالي الإيرادات التقديرية: <span id="totalRec">0</span> دج</div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 12: EVALUATION ═══ -->
+<div id="p-eval" class="page">
+  <div class="paper">
+    <div class="sec-h1">الجزء الرابع — التقييم ومؤشراته</div>
+
+    <div class="sec-h2">1 — أنواع التقييم وآلياته</div>
+    <table class="tbl-blue">
+      <thead><tr><th style="width:20%">نوع التقييم</th><th>ماذا نقيّم؟</th><th>كيف نقيّم؟</th><th>متى؟</th></tr></thead>
+      <tbody>
+        <tr><td class="label">التمهيدي (قبلي)</td><td><textarea rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:12.5px;background:transparent;outline:none"></textarea></td><td><textarea rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:12.5px;background:transparent;outline:none"></textarea></td><td><input type="text" value="بداية الموسم"></td></tr>
+        <tr><td class="label">المرحلي (تكويني)</td><td><textarea rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:12.5px;background:transparent;outline:none"></textarea></td><td><textarea rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:12.5px;background:transparent;outline:none"></textarea></td><td><input type="text" value="نهاية كل ثلاثي"></td></tr>
+        <tr><td class="label">النهائي (بعدي)</td><td><textarea rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:12.5px;background:transparent;outline:none"></textarea></td><td><textarea rows="2" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:12.5px;background:transparent;outline:none"></textarea></td><td><input type="text" value="نهاية الموسم"></td></tr>
+      </tbody>
+    </table>
+
+    <div class="sec-h2">2 — المؤشرات الكمية والنوعية</div>
+    <table id="tblEval" class="tbl-orange">
+      <thead><tr><th>#</th><th>المؤشر (كمي / نوعي)</th><th>القيمة / النسبة المستهدفة</th><th>وسيلة القياس</th><th>ملاحظات</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input type="text" value="عدد المنخرطين في الأنشطة الدائمة"></td><td><input type="text"></td><td><input type="text" value="سجل الانخراطات"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>2</td><td><input type="text" value="نسبة الحضور المنتظم في النوادي"></td><td><input type="text" value="%"></td><td><input type="text" value="كشوف الحضور"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>3</td><td><input type="text" value="عدد التظاهرات والمسابقات المنظمة"></td><td><input type="text"></td><td><input type="text" value="تقارير النشاطات"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>4</td><td><input type="text" value="مستوى رضا الشباب عن الأنشطة"></td><td><input type="text" value="%"></td><td><input type="text" value="استبيانات الرضا"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>5</td><td><input type="text" value="عدد الشراكات الجمعوية الجديدة"></td><td><input type="text"></td><td><input type="text" value="الاتفاقيات المبرمة"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>6</td><td><input type="text" value="عدد الزوار للمعارض أو الفعاليات المفتوحة"></td><td><input type="text"></td><td><input type="text" value="سجل الزوار"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>7</td><td><input type="text" value="عدد الأنشطة المنجزة ضمن الميزانية المخصصة"></td><td><input type="text" value="%"></td><td><input type="text" value="التقارير المالية"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>8</td><td><input type="text" value="مدى اكتساب الشباب لمهارات جديدة"></td><td><input type="text"></td><td><input type="text" value="استبيانات تقييم المهارات"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>9</td><td><input type="text" value="تغير سلوكيات الشباب نحو الإيجابية والابتعاد عن الآفات"></td><td><input type="text"></td><td><input type="text" value="ملاحظة المؤطرين"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>10</td><td><input type="text" value="مستوى تفاعل الشباب وإبداعهم في الأنشطة"></td><td><input type="text"></td><td><input type="text" value="ملاحظات المشرفين"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+        <tr><td>11</td><td><input type="text" value="التغطية الإعلامية للأنشطة (إن وجدت)"></td><td><input type="text"></td><td><input type="text" value="الدعائم الإعلامية"></td><td><input type="text"></td><td><button class="btn-dup" onclick="duplicateRow(this)" title="تكرار الصف" aria-label="تكرار الصف">⧉</button><button class="btn-del" onclick="delRow(this)" title="حذف الصف" aria-label="حذف الصف">✕</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addEvalRow()">+ إضافة مؤشر</button>
+
+    <div class="sec-h2">3 — استمارة المتابعة الدورية (ربع سنوية)</div>
+    <table class="tbl-blue">
+      <thead><tr><th>الثلاثي</th><th>نسبة إنجاز البرنامج</th><th>أبرز الإنجازات</th><th>الصعوبات المسجلة</th><th>الإجراءات التصحيحية</th></tr></thead>
+      <tbody>
+        <tr><td class="label">الثلاثي الأول</td><td><input type="text" placeholder="%"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr>
+        <tr><td class="label">الثلاثي الثاني</td><td><input type="text" placeholder="%"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr>
+        <tr><td class="label">الثلاثي الثالث</td><td><input type="text" placeholder="%"></td><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr>
+      </tbody>
+    </table>
+
+    <div class="sec-h2">4 — مؤشرات الأداء الرئيسية (KPI) — تلخيص سنوي</div>
+    <table class="tbl-green">
+      <thead><tr><th>المؤشر</th><th>الهدف المسطر</th><th>المحقق فعلياً</th><th>نسبة التحقيق</th></tr></thead>
+      <tbody>
+        <tr><td class="label">إجمالي المنخرطين</td><td><input type="text"></td><td><input type="text"></td><td><input type="text" placeholder="%"></td></tr>
+        <tr><td class="label">عدد الأنشطة المنجزة</td><td><input type="text"></td><td><input type="text"></td><td><input type="text" placeholder="%"></td></tr>
+        <tr><td class="label">نسبة استهلاك الميزانية</td><td><input type="text"></td><td><input type="text"></td><td><input type="text" placeholder="%"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ PAGE 13: FINAL ═══ -->
+<div id="p-final" class="page">
+  <div class="paper">
+    <div class="sec-h1">الجزء الخامس — الملاحظات العامة والتوقيعات</div>
+
+    <div class="sec-h2">1 — الصعوبات والعراقيل المواجهة</div>
+    <table><tr><td><textarea id="difficulties" rows="5" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="وصف تفصيلي للصعوبات والعراقيل التي تواجه المؤسسة..."></textarea></td></tr></table>
+
+    <div class="sec-h2">2 — التقدير العام لظروف تسيير المؤسسة</div>
+    <div class="chk-group">
+      <label><input type="radio" name="appre" value="جيد جداً"> جيد جداً</label>
+      <label><input type="radio" name="appre" value="جيد"> جيد</label>
+      <label><input type="radio" name="appre" value="متوسط"> متوسط</label>
+      <label><input type="radio" name="appre" value="غير كافٍ"> غير كافٍ</label>
+    </div>
+
+    <div class="sec-h2">3 — الاقتراحات والتوصيات لترقية النشاطات</div>
+    <table><tr><td><textarea id="recomm" rows="5" style="width:100%;border:none;font-family:Tajawal,sans-serif;font-size:13px;background:transparent;outline:none" placeholder="التوصيات والاقتراحات لتحسين البرنامج التربوي..."></textarea></td></tr></table>
+
+    <div class="sec-h2">4 — التوقيعات والمصادقة</div>
+    <div class="field-row" style="margin-bottom:1rem">
+      <label>حُرِّر في:</label><input type="text" id="sign_lieu" style="width:160px">
+      <label>بتاريخ:</label><input type="date" id="sign_date">
+    </div>
+    <div class="sig-row">
+      <div class="sig-box">
+        <strong>توقيع وختم مدير المؤسسة</strong>
+        <span id="sig_dir"></span>
+      </div>
+      <div class="sig-box">
+        <strong>مصادقة مدير الديوان (ODEJ)</strong>
+        <span></span>
+      </div>
+      <div class="sig-box">
+        <strong>توقيع المفتش المنسق</strong>
+        <span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 16: EMBEDDED STATS DASHBOARD ═══ -->
+<div id="p-stats" class="page">
+  <div class="paper ds-wide">
+    <div class="sec-h1">📊 لوحة الإحصائيات والتقارير</div>
+    <p id="dsInstLabel" style="color:var(--muted);font-size:12.5px;margin:-8px 0 14px">تُحسب هذه اللوحة تلقائياً من بيانات الأقسام الخمسة عشر السابقة — لا حاجة لأي إدخال إضافي.</p>
+
+    <div class="ds-toolbar no-print">
+      <button onclick="refreshStats()">🔄 تحديث الإحصائيات</button>
+      <button onclick="exportStatsHtml()">📤 تصدير تقرير HTML مستقل</button>
+      <button onclick="toggleStatsGuide()" id="dsGuideToggleBtn">📘 دليل قراءة البيانات والمخططات</button>
+    </div>
+
+    <div class="ds-guide-card no-print" id="dsGuidePanel" style="display:none">
+      <h3>📘 مفاتيح قراءة البيانات والمخططات</h3>
+      <div class="ds-guide-grid">
+        <div class="ds-guide-block">
+          <div class="ds-guide-block-title">🎨 ألوان بطاقات المؤشرات (KPI)</div>
+          <ul>
+            <li><span class="ds-guide-swatch blue"></span>شريط أزرق: مؤشر عام/محايد</li>
+            <li><span class="ds-guide-swatch green"></span>شريط أخضر: وضعية إيجابية (فائض، نمو)</li>
+            <li><span class="ds-guide-swatch orange"></span>شريط برتقالي: مؤشر يستدعي الانتباه</li>
+            <li><span class="ds-guide-swatch red"></span>شريط أحمر: قيمة سلبية (عجز)</li>
+          </ul>
+        </div>
+        <div class="ds-guide-block">
+          <div class="ds-guide-block-title">🚦 ألوان شرائط التنبيه</div>
+          <ul>
+            <li><span class="ds-guide-swatch danger"></span>أحمر: مشكلة تتطلب تدخلاً فورياً</li>
+            <li><span class="ds-guide-swatch warn"></span>برتقالي: نقطة تحتاج مراجعة</li>
+            <li><span class="ds-guide-swatch info"></span>أزرق: معلومة للاطّلاع فقط</li>
+            <li><span class="ds-guide-swatch ok"></span>أخضر: وضعية سليمة</li>
+          </ul>
+        </div>
+        <div class="ds-guide-block">
+          <div class="ds-guide-block-title">📊 مخطط الأعمدة</div>
+          <p>كل شريط يمثّل عنصرًا؛ الشريط الأطول = القيمة الأكبر. الرقم داخل الشريط هو القيمة الفعلية، والتسمية على يمينه توضح العنصر.</p>
+        </div>
+        <div class="ds-guide-block">
+          <div class="ds-guide-block-title">🍩 المخطط الدائري (الكعكة)</div>
+          <p>كل قطاع يمثّل نسبة عنصر من المجموع الكلي المعروض في مركز الدائرة. القائمة أسفل الرسم (اللون + التسمية + القيمة) تطابق ألوان القطاعات.</p>
+        </div>
+        <div class="ds-guide-block">
+          <div class="ds-guide-block-title">⏱️ مخطط المقياس (Gauge)</div>
+          <p>يعرض نسبة مئوية من 0% إلى 100% حول قوس نصف دائري. لون القوس يتغيّر تلقائياً حسب المستوى: <b style="color:#c53030">أحمر</b> أقل من 40%، <b style="color:#dd6b20">برتقالي</b> بين 40% و70%، <b style="color:#38a169">أخضر</b> أكثر من 70%.</p>
+        </div>
+        <div class="ds-guide-block">
+          <div class="ds-guide-block-title">📶 مخطط المقارنة المزدوج</div>
+          <p>يُستخدم في مقارنة المواسم: لكل مؤشر شريطان متجاوران بلونين مختلفين (أزرق للموسم الأول، برتقالي للثاني) لتسهيل المقارنة المباشرة بين القيمتين.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-alerts" id="dsAlerts"></div>
+    <div class="ds-kpi-grid" id="dsKpiGrid"></div>
+
+    <div class="ds-chart-card" id="dsComparisonCard" style="display:none">
+      <h3>📊 مقارنة المواسم<span class="ds-chart-badge" title="مخطط مقارنة مزدوج: شريطان متجاوران بلونين مختلفين لكل مؤشر، لمقارنة موسمين.">📶 مقارنة</span></h3>
+      <div class="ds-compare-controls no-print">
+        <select id="dsSeasonA"></select>
+        <span>مقابل</span>
+        <select id="dsSeasonB"></select>
+        <button onclick="renderStatsComparison()">قارن</button>
+      </div>
+      <div id="dsComparisonChart"></div>
+    </div>
+
+    <div class="ds-chart-grid" id="dsChartGrid"></div>
+
+    <div class="sec-h2">📋 الجدول الملخص الشامل</div>
+    <table id="dsSummaryTable" class="tbl-blue">
+      <thead><tr><th>المحور</th><th>المؤشر</th><th>القيمة</th><th>ملاحظة</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+</main><!-- end main -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ════ SMART ASSISTANT ════ -->
+<button class="ai-fab" id="aiFab" onclick="toggleAssistant()" title="المساعد الذكي لملء الحقول"><span class="dot"></span>🤖</button>
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-head">
+    <div>
+      <strong>🤖 المساعد الذكي</strong>
+      <small>اقتراحات جاهزة لملء الحقول — اضغط على الحقل ثم اختر</small>
+    </div>
+    <button class="ai-close" onclick="toggleAssistant(false)" title="إغلاق" aria-label="إغلاق المساعد">✕</button>
+  </div>
+  <div class="ai-quickfill">
+    <button type="button" onclick="fillCurrentPageDemo()">✨ املأ هذه الصفحة تلقائياً بنموذج تجريبي</button>
+  </div>
+  <div class="ai-body" id="aiBody"></div>
+</div>
+
+<script src="js/search-assistant.js"></script>
+<script src="js/data-library.js"></script>
+<script src="js/ui-navigation.js"></script>
+<script src="js/data-persistence.js"></script>
+<script src="js/export-word.js"></script>
+<script src="js/import-export.js"></script>
+<script src="js/stats-dashboard.js"></script>
+<script src="js/autofill-demo.js"></script>
+<script src="js/app-init.js"></script>
+</body>
+</html>
