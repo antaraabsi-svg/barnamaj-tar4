@@ -287,7 +287,24 @@ td textarea{resize:vertical;min-height:42px;line-height:1.5}
 .pn-indicator{font-size:11.5px;color:var(--muted);font-weight:600}
 .page-nav .pn-spacer{flex:1}
 
+
+/* ── حقول نصية متكيفة (textarea.ta-auto تحل محل input النصي) ── */
+td textarea.ta-auto{min-width:110px}
+td select{min-width:72px}
+textarea.ta-auto{overflow:hidden;resize:none!important;min-height:0!important;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:'Tajawal',sans-serif;display:block}
+.field-row textarea.ta-auto{flex:1;border:none;border-bottom:1.5px solid var(--border);padding:4px 6px;font-size:13px;background:transparent;min-width:80px;outline:none}
+.field-row textarea.ta-auto:focus{border-bottom-color:var(--orange2);background:#fffde7}
+.cover-dept-right textarea.ta-auto{border:none;border-bottom:1.3px dotted #000;font-size:12.5px;font-weight:400;background:transparent;width:170px;padding:3px 4px;margin-top:5px;text-align:center;outline:none}
+.cover-meta textarea.ta-auto{border:none;border-bottom:1.5px dotted #000;font-size:16px;background:transparent;width:260px;padding:2px 6px;display:inline-block;vertical-align:top;line-height:1.6;outline:none}
+.cover-meta textarea.ta-auto:focus,.cover-dept-right textarea.ta-auto:focus{background:#fffde7}
+@media screen and (max-width:900px){
+  .cover-meta textarea.ta-auto{width:60%;min-width:120px}
+  .cover-dept-right textarea.ta-auto{margin:5px auto 0}
+}
+
 /* ── PRINT ── */
+.print-val{display:none}
+@page{size:A4;margin:8mm}
 @media print{
   .sidebar,.main .paper-tools,.btn-add,.btn-del,.toast,.ai-fab,.ai-panel,.sidebar-toggle,.sidebar-backdrop,.no-print{display:none!important}
   body{background:#fff}
@@ -297,4 +314,21 @@ td textarea{resize:vertical;min-height:42px;line-height:1.5}
   th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   * {-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   [data-hide-print]{display:none!important}
+
+  /* نصوص الطباعة: التفاف كامل وتمدد الصفوف */
+  .pv-src,.pv-cell-hide{display:none!important}
+  .print-val{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.5;color:#000}
+  .paper{width:100%!important;max-width:100%!important;min-height:0!important;overflow:visible!important}
+  .table-scroll{overflow:visible!important;width:100%!important}
+  table,.table-scroll table,.paper > table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important;border-collapse:collapse!important;font-size:11px}
+  th,td{border:1px solid #000!important;padding:3px 4px!important;word-break:break-word;overflow-wrap:anywhere;height:auto!important;max-width:none!important}
+  th,td{min-width:12mm}
+  td.label{min-width:0!important;width:auto}
+  thead{display:table-header-group}
+  tr{page-break-inside:avoid;break-inside:avoid}
+  .sec-h1,.sec-h2,.sec-h3{page-break-after:avoid;break-after:avoid}
+  .page-nav{display:none!important}
 }
+
+/* أمان: لا يتجاوز الجدول عرض الورقة على أي شاشة؛ يظهر شريط تمرير أفقي عند الحاجة */
+@media screen{ .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch} }

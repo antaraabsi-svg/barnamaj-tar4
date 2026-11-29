@@ -2,13 +2,13 @@
    الاستراتيجية: تُخزَّن كل ملفات البرنامج عند أول زيارة، وتُخدَم من الذاكرة (أسرع وتعمل دون اتصال)
    مع تحديثها في الخلفية كلما توفر اتصال، فتظهر النسخة الجديدة عند الفتح التالي.
    عند نشر تحديث للبرنامج: غيّر رقم VERSION أدناه ليُعاد تخزين كل الملفات. */
-const VERSION = 'v1';
+const VERSION = 'v6';
 const CACHE = 'rafiq-' + VERSION;
 const CORE = [
   './', 'index.html', 'guide.html', 'manifest.webmanifest',
   'css/style.css',
   'js/jszip.min.js','js/search-assistant.js','js/data-library.js','js/ui-navigation.js','js/data-persistence.js',
-  'js/export-word.js','js/import-export.js','js/stats-dashboard.js','js/autofill-demo.js','js/app-init.js','js/pwa.js',
+  'js/export-word.js','js/import-export.js','js/stats-dashboard.js','js/autofill-demo.js','js/auto-fit-fields.js','js/app-init.js','js/pwa.js',
   'fonts/fonts.css',
   'fonts/tajawal-arabic-400-normal.woff2','fonts/tajawal-arabic-500-normal.woff2','fonts/tajawal-arabic-700-normal.woff2',
   'fonts/tajawal-arabic-800-normal.woff2','fonts/tajawal-arabic-900-normal.woff2',

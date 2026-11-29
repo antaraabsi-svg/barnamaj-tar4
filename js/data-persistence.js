@@ -230,16 +230,78 @@ function printCurrentPage(pageId){
   document.querySelectorAll('.page').forEach(p=>{
     if(p.id!==pageId) p.setAttribute('data-hide-print','1');
   });
+  preparePrintValues();
   window.print();
 }
 function triggerPrint(){
   if(!validateBeforeAction('الطباعة الكاملة')) return;
   updatePrintFooters();
+  preparePrintValues();
   window.print();
 }
-window.addEventListener('afterprint', ()=>{
+// ─── PRINT: تحويل حقول الإدخال إلى نصوص تلتف وتتمدد (حل قصّ النصوص الطويلة في PDF) ───
+function preparePrintValues(){
+  cleanupPrintValues();
+  // إخفاء عمود أزرار الحذف/التكرار الفارغ من الطباعة
+  document.querySelectorAll('.paper table').forEach(tb=>{
+    const btnCells = [...tb.querySelectorAll('td')].filter(td=>td.querySelector('.btn-del,.btn-dup') && !td.querySelector('input:not([type=hidden]),select,textarea'));
+    if(!btnCells.length) return;
+    const idx = new Set(btnCells.map(td=>td.cellIndex));
+    tb.querySelectorAll('tr').forEach(tr=>{
+      if(tr.children.length!==tb.querySelector('tr').children.length && !tr.querySelector('th')) return;
+      [...tr.children].forEach((c,i)=>{ if(idx.has(i) && (c.tagName==='TH' ? !c.textContent.trim() : true) && !(c.hasAttribute('colspan'))) c.classList.add('pv-cell-hide'); });
+    });
+  });
+  document.querySelectorAll('.paper input, .paper select, .paper textarea').forEach(el=>{
+    const t = (el.type||'').toLowerCase();
+    if(['checkbox','radio','button','submit','reset','hidden','file','range','color'].includes(t)) return;
+    let txt = '';
+    if(el.tagName==='SELECT'){
+      txt = el.selectedIndex>=0 && el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : '';
+    } else if(t==='date' && el.value){
+      const [y,m,d] = el.value.split('-'); txt = (d&&m&&y) ? `${d}/${m}/${y}` : el.value;
+    } else txt = el.value || '';
+    const cs = getComputedStyle(el);
+    const span = document.createElement('span');
+    span.className = 'print-val';
+    span.textContent = txt;
+    const inCell = !!el.closest('td,th');
+    span.style.fontSize = cs.fontSize;
+    span.style.fontWeight = cs.fontWeight;
+    span.style.textAlign = cs.textAlign;
+    if(inCell){
+      span.style.display = 'block';
+      span.style.width = '100%';
+      if(txt==='') span.style.minHeight = '1.3em';
+    } else {
+      span.style.display = 'inline-block';
+      span.style.minWidth = Math.min(el.offsetWidth||60, 600) + 'px';
+      span.style.maxWidth = '100%';
+      span.style.borderBottom = cs.borderBottomStyle!=='none' ? `${cs.borderBottomWidth} ${cs.borderBottomStyle} #000` : '';
+      span.style.padding = '2px 6px';
+      if(txt==='') span.style.minHeight = '1.3em';
+    }
+    el.classList.add('pv-src');
+    el.after(span);
+  });
+}
+function cleanupPrintValues(){
+  document.querySelectorAll('.print-val').forEach(s=>s.remove());
+  document.querySelectorAll('.pv-src').forEach(e=>e.classList.remove('pv-src'));
+  document.querySelectorAll('.pv-cell-hide').forEach(e=>e.classList.remove('pv-cell-hide'));
+}
+function afterPrintCleanup(){
+  cleanupPrintValues();
   document.querySelectorAll('[data-hide-print]').forEach(p=>p.removeAttribute('data-hide-print'));
-});
+}
+window.addEventListener('beforeprint', ()=>{ updatePrintFooters(); preparePrintValues(); });
+window.addEventListener('afterprint', afterPrintCleanup);
+// احتياطي للهواتف/اللوحات (iOS Safari وبعض متصفحات الأندرويد لا تُطلق beforeprint/afterprint دائماً)
+try{
+  const mqp = window.matchMedia('print');
+  const onMq = e=>{ if(e.matches){ updatePrintFooters(); preparePrintValues(); } else afterPrintCleanup(); };
+  if(mqp.addEventListener) mqp.addEventListener('change', onMq); else if(mqp.addListener) mqp.addListener(onMq);
+}catch(_){}
 function setupPageNav(){
   const pages = [...document.querySelectorAll('.page')];
   const total = pages.length;
