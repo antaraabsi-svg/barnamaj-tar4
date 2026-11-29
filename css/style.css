@@ -328,6 +328,26 @@ textarea.ta-auto{overflow:hidden;resize:none!important;min-height:0!important;li
   tr{page-break-inside:avoid;break-inside:avoid}
   .sec-h1,.sec-h2,.sec-h3{page-break-after:avoid;break-after:avoid}
   .page-nav{display:none!important}
+
+  /* ── منع الصفحات الفارغة ──
+     1) .main كان min-height:100vh فيملأ صفحة كاملة بعد آخر ورقة فتظهر صفحة فارغة.
+     2) .paper كان فيه page-break-after:always حتى الورقة الأخيرة فيُنتج فاصلاً بعدها.
+     الحل: لا ارتفاع أدنى، ولا فاصل بعد الورقة؛ والفاصل يوضع «قبل» كل صفحة ظاهرة تسبقها صفحة ظاهرة أخرى فقط. */
+  html,body{height:auto!important;min-height:0!important;overflow:visible!important}
+  .main{min-height:0!important;height:auto!important;padding:0!important;margin:0!important}
+  .paper{page-break-after:auto!important;break-after:auto!important;margin:0!important;padding:6mm 9mm 1mm!important}
+  .page:not([data-hide-print]) ~ .page:not([data-hide-print]){page-break-before:always;break-before:page}
+  .print-footer{margin-top:4px!important;padding-top:3px!important}
+  /* كثافة طباعة أعلى قليلاً حتى لا يتسرّب صف أو صفان إلى صفحة ثانية شبه فارغة */
+  th,td{padding:2px 4px!important;line-height:1.4!important}
+  .sec-h1,.sec-h2,.sec-h3{margin-top:6px!important;margin-bottom:5px!important}
+  .table-scroll{margin-bottom:6px!important}
+  /* لا يبقى صف وحيد أو ترويسة جدول معزولة في آخر الصفحة */
+  td .print-val,th .print-val{font-size:11px!important;line-height:1.35!important;min-height:0!important}
+  tbody tr:last-child{break-before:avoid}
+  /* التذييل لا يقف وحده في صفحة: إن لم يتسع يرافقه آخر صفّين من الجدول */
+  .print-footer{break-before:avoid!important;page-break-before:avoid!important;break-inside:avoid}
+  #lockBanner{display:none!important}
 }
 
 /* أمان: لا يتجاوز الجدول عرض الورقة على أي شاشة؛ يظهر شريط تمرير أفقي عند الحاجة */

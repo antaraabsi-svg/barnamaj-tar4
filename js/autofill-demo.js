@@ -3,7 +3,7 @@ function fillPrefilledTablesDemo(scope){
   scope = scope || document;
   const setVals = (sel, idx, vals) => {
     scope.querySelectorAll(sel).forEach((tr,i)=>{
-      const inputs = tr.querySelectorAll('input,select');
+      const inputs = tr.querySelectorAll('input,select,textarea');
       if(inputs[idx]!=null && vals[i]!=null) inputs[idx].value = vals[i];
     });
   };
