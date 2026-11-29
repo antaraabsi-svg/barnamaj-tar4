@@ -1,0 +1,51 @@
+{
+  "id": "./index.html",
+  "name": "رفيقك الرقمي — المشروع التربوي لمؤسسة الشباب",
+  "short_name": "رفيقك الرقمي",
+  "description": "إعداد مخطط عمل البرنامج التربوي لمؤسسة الشباب إلكترونياً: تعبئة وحفظ وطباعة وإحصائيات، ويعمل دون اتصال.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f2540",
+  "theme_color": "#1a3a5c",
+  "categories": [
+    "productivity",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "دليل المستخدم",
+      "short_name": "الدليل",
+      "url": "./guide.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

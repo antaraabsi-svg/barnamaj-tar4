@@ -4,8 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رفيقك الرقمي لإنجاز المشروع التربوي لمؤسسة الشباب | وزارة الشباب 2025-2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<meta name="theme-color" content="#1a3a5c">
+<meta name="description" content="رفيقك الرقمي — إعداد مخطط عمل البرنامج التربوي لمؤسسة الشباب">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رفيقك الرقمي">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="js/jszip.min.js"></script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -81,6 +90,7 @@
 
     <div class="sb-sec sb-sec-actions">المساعدة</div>
     <button class="sb-btn assist" onclick="window.open('guide.html','_blank')">📘 دليل المستخدم (شرح البرنامج)</button>
+    <button class="sb-btn assist" id="installBtn" onclick="installApp()" style="display:none">📲 تثبيت التطبيق على جهازك</button>
 
     <div class="sb-sec sb-sec-actions">أدوات الوثيقة</div>
     <button class="sb-btn lock" id="lockBtn" onclick="toggleLock()">🔒 قفل الوثيقة (بعد التوقيع)</button>
@@ -1033,5 +1043,6 @@
 <script src="js/stats-dashboard.js"></script>
 <script src="js/autofill-demo.js"></script>
 <script src="js/app-init.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>
