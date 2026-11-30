@@ -79,18 +79,24 @@
     <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(event)">
 
     <div class="sb-sec sb-sec-actions">التصدير والطباعة</div>
-    <button class="sb-btn print" onclick="triggerPrint()">🖨 طباعة / PDF (الكل)</button>
-    <button class="sb-btn export" onclick="exportDocx()">📄 تصدير Word (docx)</button>
+    <button class="sb-btn print" onclick="triggerPrint()">🖨 طباعة / PDF — مخطط العمل</button>
+    <button class="sb-btn export" onclick="exportDocx()">📄 تصدير Word — مخطط العمل</button>
     <button class="sb-btn export" onclick="exportJSON()">📤 تصدير JSON</button>
 
     <div class="sb-sec sb-sec-actions">الإحصائيات والمواسم</div>
     <button class="sb-btn stats" onclick="goPage('p-stats', document.getElementById('navBtnStats'))">📊 لوحة الإحصائيات</button>
+    <button class="sb-btn print" onclick="printStats()">🖨 طباعة / PDF — الإحصائيات</button>
+    <button class="sb-btn export" onclick="exportStatsDocx()">📄 تصدير Word — الإحصائيات</button>
     <button class="sb-btn export" onclick="saveSeasonSnapshot()">🗂 حفظ نسخة هذا الموسم للمقارنة</button>
     <button class="sb-btn export" onclick="exportFullBackup()">🗄 نسخة احتياطية شاملة</button>
 
     <div class="sb-sec sb-sec-actions">المساعدة</div>
     <button class="sb-btn assist" onclick="window.open('guide.html','_blank')">📘 دليل المستخدم (شرح البرنامج)</button>
     <button class="sb-btn assist" id="installBtn" onclick="installApp()" style="display:none">📲 تثبيت التطبيق على جهازك</button>
+
+    <div class="sb-sec sb-sec-actions">التحكم في الطباعة والتصدير</div>
+    <button class="sb-btn assist" id="emptyRowsBtn" onclick="toggleEmptyRows()">🧹 إخفاء الأسطر الفارغة: معطّل</button>
+    <button class="sb-btn assist" id="exclSummaryBtn" onclick="resetExclusions()">♻️ إعادة تضمين كل شيء (0 مستبعد)</button>
 
     <div class="sb-sec sb-sec-actions">أدوات الوثيقة</div>
     <button class="sb-btn lock" id="lockBtn" onclick="toggleLock()">🔒 قفل الوثيقة (بعد التوقيع)</button>
@@ -946,6 +952,8 @@
 
     <div class="ds-toolbar no-print">
       <button onclick="refreshStats()">🔄 تحديث الإحصائيات</button>
+      <button onclick="printStats()">🖨 طباعة / PDF — الإحصائيات</button>
+      <button onclick="exportStatsDocx()">📄 تصدير Word — الإحصائيات</button>
       <button onclick="exportStatsHtml()">📤 تصدير تقرير HTML مستقل</button>
       <button onclick="toggleStatsGuide()" id="dsGuideToggleBtn">📘 دليل قراءة البيانات والمخططات</button>
     </div>
@@ -1043,6 +1051,8 @@
 <script src="js/stats-dashboard.js"></script>
 <script src="js/autofill-demo.js"></script>
 <script src="js/auto-fit-fields.js"></script>
+<script src="js/exclusions.js"></script>
+<script src="js/export-stats.js"></script>
 <script src="js/app-init.js"></script>
 <script src="js/pwa.js"></script>
 </body>

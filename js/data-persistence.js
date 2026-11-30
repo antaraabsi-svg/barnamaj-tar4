@@ -74,7 +74,7 @@ document.addEventListener('keydown', e=>{
 function resetAll(){
   if(!confirm('⚠️ سيتم حذف جميع البيانات المُدخلة نهائياً من هذا المتصفح. هل أنت متأكد؟')) return;
   if(!confirm('تأكيد أخير: لا يمكن التراجع عن هذا الإجراء بعد تنفيذه. هل تريد المتابعة؟')) return;
-  try{ _ss.removeItem('moudawana2026'); _ss.removeItem('moudawana2026_locked'); }catch(e){}
+  try{ _ss.removeItem('moudawana2026'); _ss.removeItem('moudawana2026_locked'); }catch(e){}   // الاستبعادات محفوظة داخل moudawana2026
   location.reload();
 }
 
@@ -152,13 +152,15 @@ document.addEventListener('input', e=>{
 // ─── PRINT HEADER/FOOTER ───
 function setupPrintFooters(){
   const pages = [...document.querySelectorAll('.page')];
-  const total = pages.length;
+  const total = pages.filter(p=>p.id!=='p-stats').length;   // لوحة الإحصائيات تقرير مستقل ولا تُحسب ضمن صفحات المخطط
   pages.forEach((page, idx)=>{
     const paper = page.querySelector('.paper');
     if(!paper || paper.querySelector('.print-footer')) return;
     const footer = document.createElement('div');
     footer.className = 'print-footer';
-    footer.innerHTML = `<span class="pf-inst"></span> — صفحة ${idx+1} من ${total} — <span class="pf-date"></span>`;
+    footer.innerHTML = page.id==='p-stats'
+      ? `<span class="pf-inst"></span> — تقرير الإحصائيات والتقارير — <span class="pf-date"></span>`
+      : `<span class="pf-inst"></span> — صفحة ${idx+1} من ${total} — <span class="pf-date"></span>`;
     paper.appendChild(footer);
   });
 }
@@ -225,6 +227,9 @@ function applyStoredLock(){
 
 // ─── PRINT CURRENT PAGE ONLY ───
 function printCurrentPage(pageId){
+  if(pageId==='p-stats'){ printStats(); return; }   // لوحة الإحصائيات تُطبع كتقرير مستقل
+  const pg0=document.getElementById(pageId);
+  if(pg0 && pg0.classList.contains('excl-page')){ showToast('⚠️ هذه الصفحة مستبعدة من الطباعة — أعد تضمينها أولاً'); return; }
   if(!validateBeforeAction('طباعة هذه الصفحة')) return;
   updatePrintFooters();
   document.querySelectorAll('.page').forEach(p=>{
@@ -234,6 +239,7 @@ function printCurrentPage(pageId){
   window.print();
 }
 function triggerPrint(){
+  if(document.querySelectorAll('.page:not(.excl-page):not(#p-stats)').length===0){ showToast('⚠️ كل الصفحات مستبعدة — لا يوجد ما يُطبع'); return; }
   if(!validateBeforeAction('الطباعة الكاملة')) return;
   updatePrintFooters();
   preparePrintValues();
@@ -293,6 +299,7 @@ function cleanupPrintValues(){
 function afterPrintCleanup(){
   cleanupPrintValues();
   document.querySelectorAll('[data-hide-print]').forEach(p=>p.removeAttribute('data-hide-print'));
+  document.body.classList.remove('printing-stats');
 }
 window.addEventListener('beforeprint', ()=>{ updatePrintFooters(); preparePrintValues(); });
 window.addEventListener('afterprint', afterPrintCleanup);
@@ -350,6 +357,7 @@ function setupPaperTools(){
     btn.textContent = '🖨 طباعة هذه الصفحة فقط';
     btn.onclick = ()=>printCurrentPage(page.id);
     tools.appendChild(btn);
+    if(window.exclMakePageBtn) tools.appendChild(window.exclMakePageBtn(page));
     page.insertBefore(tools, page.firstChild);
   });
 }
@@ -363,7 +371,7 @@ function loadData(){
 }
 function applyDataObject(data){
   Object.entries(data).forEach(([id,val])=>{
-    if(id==='__radios__'||id==='__checks__'||id==='__tables__') return;
+    if(id==='__radios__'||id==='__checks__'||id==='__tables__'||id==='__excl__') return;
     const el=document.getElementById(id);
     if(el) el.value=val;
   });
@@ -382,6 +390,7 @@ function applyDataObject(data){
     });
   }
   if(data.__tables__) restoreTables(data.__tables__);
+  if(window.applyExclState) window.applyExclState(data.__excl__);
   updateSigDir();
 }
 

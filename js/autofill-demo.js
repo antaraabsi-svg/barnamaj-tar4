@@ -106,6 +106,7 @@ function gatherFullData(){
     tables[tblId]=[...tb.rows].map(r=>[...r.querySelectorAll('input,select,textarea')].map(i=>i.type==='checkbox'||i.type==='radio'?i.checked:i.value));
   });
   data.__tables__=tables;
+  if(window.getExclState) data.__excl__=window.getExclState();
   return data;
 }
 

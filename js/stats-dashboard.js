@@ -88,7 +88,7 @@ function barChart(items){
   const max = Math.max(...items.map(i=>i.value));
   const W=320,barH=26,gap=12,leftPad=118,rightPad=48;
   const H = items.length*(barH+gap)+10;
-  let svg = `<svg viewBox="0 0 ${W+leftPad+rightPad} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:Tajawal,sans-serif">`;
+  let svg = `<svg viewBox="0 0 ${W+leftPad+rightPad} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;direction:ltr;font-family:Tajawal,sans-serif">`;
   items.forEach((it,i)=>{
     const y = i*(barH+gap)+5;
     const w = max>0 ? (it.value/max)*W : 0;
@@ -137,7 +137,7 @@ function donutChart(items, opts){
   });
   const centerLabel = opts.centerLabel || (total.toLocaleString('fr-DZ'));
   const centerSub = opts.centerSub || 'المجموع';
-  let svg = `<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:220px;height:auto;display:block;margin:0 auto;font-family:Tajawal,sans-serif">`;
+  let svg = `<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:220px;height:auto;display:block;margin:0 auto;direction:ltr;font-family:Tajawal,sans-serif">`;
   svg += paths;
   svg += `<text x="110" y="106" text-anchor="middle" font-size="17" font-weight="900" fill="#0f2540">${dsEsc(centerLabel)}</text>`;
   svg += `<text x="110" y="124" text-anchor="middle" font-size="10.5" fill="#6b7280">${dsEsc(centerSub)}</text>`;
@@ -158,7 +158,7 @@ function gaugeChart(pct, label){
   const x2=cx+r*Math.cos(rad(a2)), y2=cy+r*Math.sin(rad(a2));
   const large = (a2-a1)>180?1:0;
   const color = pct<40?'#c53030':(pct<70?'#dd6b20':'#38a169');
-  let svg = `<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:260px;height:auto;display:block;margin:0 auto;font-family:Tajawal,sans-serif">`;
+  let svg = `<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:260px;height:auto;display:block;margin:0 auto;direction:ltr;font-family:Tajawal,sans-serif">`;
   svg += `<path d="M${cx-r},${cy} A${r},${r} 0 1 1 ${cx+r},${cy}" fill="none" stroke="#eef1f5" stroke-width="18" stroke-linecap="round"/>`;
   svg += `<path d="M${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2}" fill="none" stroke="${color}" stroke-width="18" stroke-linecap="round"/>`;
   svg += `<text x="110" y="95" text-anchor="middle" font-size="26" font-weight="900" fill="#0f2540">${pct}%</text>`;
@@ -172,7 +172,7 @@ function groupedBarChart(metrics, labelA, labelB, colorA, colorB){
   const W=300, barH=16, gap=6, groupGap=20, leftPad=130, rightPad=55;
   let y=10;
   const totalH = metrics.length*(2*barH+gap+groupGap)+10;
-  let svg = `<svg viewBox="0 0 ${W+leftPad+rightPad} ${totalH}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:Tajawal,sans-serif">`;
+  let svg = `<svg viewBox="0 0 ${W+leftPad+rightPad} ${totalH}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;direction:ltr;font-family:Tajawal,sans-serif">`;
   metrics.forEach(m=>{
     const wA = Math.max((m.a/max)*W,2), wB = Math.max((m.b/max)*W,2);
     // الأعمدة تُرسم أولاً حتى لا تغطي النصوص لاحقاً

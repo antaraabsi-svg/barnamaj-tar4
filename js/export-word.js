@@ -71,7 +71,8 @@ async function exportDocx(){
   }
 
   function tableXml(table){
-    const trs = [...table.querySelectorAll(':scope > thead > tr, :scope > tbody > tr, :scope > tfoot > tr, :scope > tr')];
+    if(table.classList.contains('excl')) return '';
+    const trs = [...table.querySelectorAll(':scope > thead > tr, :scope > tbody > tr, :scope > tfoot > tr, :scope > tr')].filter(tr=>!tr.classList.contains('pv-empty-row'));
     if(!trs.length) return '';
     const occ = []; // شبكة الإشغال لدعم rowspan
     const entries = [];
@@ -189,13 +190,16 @@ async function exportDocx(){
     return lines.map(l=>para(l,{size:18})).join('');
   }
 
-  const pages = [...document.querySelectorAll('.page')];
+  if(window.applyExclMarks) window.applyExclMarks();
+  const pages = [...document.querySelectorAll('.page')].filter(p=>!p.classList.contains('excl-page') && p.id!=='p-stats');   // الإحصائيات تُصدَّر في ملف مستقل (export-stats.js)
+  if(!pages.length){ showToast('⚠️ كل الصفحات مستبعدة — لا يوجد ما يُصدَّر'); return; }
+  if(window.markEmptyRowsForOutput) window.markEmptyRowsForOutput();
   pages.forEach((page, idx)=>{
     const paper = page.querySelector('.paper');
     if(!paper) return;
     if(idx>0) bodyParts.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
     [...paper.children].forEach(el=>{
-      if(el.classList.contains('no-print')) return;
+      if(el.classList.contains('no-print') || el.classList.contains('excl')) return;
       if(el.classList.contains('sec-h1')) bodyParts.push(heading(el.textContent.trim(),1));
       else if(el.classList.contains('sec-h2')) bodyParts.push(heading(el.textContent.trim(),2));
       else if(el.classList.contains('sec-h3')) bodyParts.push(heading(el.textContent.trim(),3));
@@ -216,7 +220,7 @@ async function exportDocx(){
       }
       else if(el.classList.contains('cover-dept-row')){
         const rightLabel = el.querySelector('.cover-dept-right div')?.textContent.trim() || '';
-        const rightVal = el.querySelector('.cover-dept-right input')?.value || '';
+        const rightVal = el.querySelector('.cover-dept-right input,.cover-dept-right textarea')?.value || '';
         const leftLabel = el.querySelector('.cover-dept-left')?.textContent.trim() || '';
         const wR = 5100, wL = 5100;
         const rightInner = para(rightLabel,{bold:true,size:26,after:60}) + runsPara([{text:dottedVal(rightVal,22),underline:'dotted',size:24}],{align:'center',after:40});
@@ -235,13 +239,13 @@ async function exportDocx(){
       }
       else if(el.classList.contains('cover-meta')){
         [...el.children].forEach(row=>{
-          const inp = row.querySelector('input');
+          const inp = row.querySelector('input,textarea');
           const label = [...row.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').replace(/\s+/g,' ').trim();
           bodyParts.push(runsPara([{text:label+' '},{text:dottedVal(inp?inp.value:'',34),underline:'dotted'}],{size:32,after:160,before:120}));
         });
       }
       else if(el.classList.contains('cover-season')){
-        const inputs = [...el.querySelectorAll('input')].map(i=>i.value);
+        const inputs = [...el.querySelectorAll('input,textarea')].map(i=>i.value);
         const parts = [{text:'الموسم التنشيطي: ',bold:true}];
         inputs.forEach((v,i)=>{ if(i>0) parts.push({text:'  —  ',bold:true}); parts.push({text:dottedVal(v,6),bold:true,underline:'dotted'}); });
         bodyParts.push(runsPara(parts,{size:40,align:'center',before:500,after:100,bold:true}));
@@ -269,7 +273,7 @@ async function exportDocx(){
         const parts = [];
         [...el.children].forEach(ch=>{
           if(ch.tagName==='LABEL') parts.push({text:ch.textContent.replace(/\s+/g,' ').trim()+' ',bold:true});
-          else if(ch.tagName==='INPUT'||ch.tagName==='SELECT'){
+          else if(ch.tagName==='INPUT'||ch.tagName==='SELECT'||ch.tagName==='TEXTAREA'){
             const v = ch.tagName==='SELECT' ? (ch.options[ch.selectedIndex]?.text||'') : (ch.type==='date' ? fmtDate(ch.value) : ch.value);
             parts.push({text:dottedVal(v,18),underline:'dotted'}); parts.push({text:'      '});
           }
@@ -286,6 +290,7 @@ async function exportDocx(){
     });
   });
 
+  if(window.unmarkEmptyRowsForOutput) window.unmarkEmptyRowsForOutput();
   const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyParts.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="500" w:footer="500" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
 

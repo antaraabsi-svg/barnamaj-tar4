@@ -302,6 +302,28 @@ textarea.ta-auto{overflow:hidden;resize:none!important;min-height:0!important;li
   .cover-dept-right textarea.ta-auto{margin:5px auto 0}
 }
 
+/* ── التحكم في ما يُطبع ويُصدَّر (استبعاد صفحة/قسم) ── */
+.sec-h1,.sec-h2,.sec-h3{position:relative}
+.excl-btn{position:absolute;left:8px;top:50%;transform:translateY(-50%);font:700 11px 'Tajawal',sans-serif;background:#fff;color:#c53030;border:1px solid #e53e3e;border-radius:14px;padding:1px 10px;cursor:pointer;line-height:1.7;opacity:.9;z-index:2;user-select:none;-webkit-user-select:none;white-space:nowrap;text-decoration:none}
+.excl-btn::after{content:'🚫 استبعاد من الطباعة'}
+.excl-btn:hover,.excl-btn:focus{opacity:1;background:#fff5f5;outline:none}
+.excl-head .excl-btn{background:#c53030;color:#fff;border-color:#c53030}
+.excl-head .excl-btn::after{content:'↩ إعادة التضمين'}
+.excl-head{text-decoration:line-through;text-decoration-color:#c53030}
+.excl:not(.excl-head){opacity:.35;filter:grayscale(.7);outline:1px dashed #c53030}
+.page.excl-page .paper{opacity:.5;outline:3px dashed #c53030}
+.page.excl-page .paper::before{content:'🚫 هذه الصفحة مستبعدة من الطباعة وتصدير Word (بياناتها محفوظة)';display:block;background:#fdecea;color:#c53030;font-weight:800;text-align:center;padding:8px;border-radius:6px;margin-bottom:10px}
+.excl-page-btn{background:#fff!important;color:#c53030!important;border:1px solid #e53e3e!important}
+.excl-page-btn.is-off{background:#c53030!important;color:#fff!important}
+.nav-btn.excl-nav{text-decoration:line-through;opacity:.65}
+.nav-btn.excl-nav::after{content:' 🚫'}
+#emptyRowsBtn.is-on{background:#2f855a;color:#fff}
+@media screen and (max-width:700px){
+  .excl-btn{padding:0 7px;left:4px}
+  .excl-btn::after{content:'🚫'}
+  .excl-head .excl-btn::after{content:'↩'}
+}
+
 /* ── PRINT ── */
 .print-val{display:none}
 @page{size:A4;margin:8mm}
@@ -336,7 +358,7 @@ textarea.ta-auto{overflow:hidden;resize:none!important;min-height:0!important;li
   html,body{height:auto!important;min-height:0!important;overflow:visible!important}
   .main{min-height:0!important;height:auto!important;padding:0!important;margin:0!important}
   .paper{page-break-after:auto!important;break-after:auto!important;margin:0!important;padding:6mm 9mm 1mm!important}
-  .page:not([data-hide-print]) ~ .page:not([data-hide-print]){page-break-before:always;break-before:page}
+  .page:not([data-hide-print]):not(.excl-page) ~ .page:not([data-hide-print]):not(.excl-page){page-break-before:always;break-before:page}
   .print-footer{margin-top:4px!important;padding-top:3px!important}
   /* كثافة طباعة أعلى قليلاً حتى لا يتسرّب صف أو صفان إلى صفحة ثانية شبه فارغة */
   th,td{padding:2px 4px!important;line-height:1.4!important}
@@ -348,6 +370,22 @@ textarea.ta-auto{overflow:hidden;resize:none!important;min-height:0!important;li
   /* التذييل لا يقف وحده في صفحة: إن لم يتسع يرافقه آخر صفّين من الجدول */
   .print-footer{break-before:avoid!important;page-break-before:avoid!important;break-inside:avoid}
   #lockBanner{display:none!important}
+  /* ما استبعده المستخدم لا يُطبع، وكذلك الأسطر الفارغة عند تفعيل الخيار */
+  .excl,.page.excl-page,.pv-empty-row,.excl-btn,.excl-page-btn{display:none!important}
+  /* لوحة الإحصائيات لا تُطبع مع مخطط العمل؛ تُطبع وحدها بزر «طباعة تقرير الإحصائيات» */
+  body:not(.printing-stats) #p-stats{display:none!important}
+
+  /* ── تقرير الإحصائيات عند طباعته ── */
+  .paper.ds-wide{width:auto!important;max-width:none!important}
+  .ds-toolbar,.ds-guide-card,.ds-compare-controls,#dsInstLabel{display:none!important}
+  .ds-alert,.ds-kpi-card,.ds-chart-card{box-shadow:none!important;break-inside:avoid;page-break-inside:avoid}
+  .ds-alert{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ds-kpi-grid{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+  .ds-kpi-card{border:1px solid #cbd5e0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ds-chart-grid{grid-template-columns:repeat(2,1fr)!important;gap:8px!important}
+  .ds-chart-card{border:1px solid #cbd5e0;padding:8px 10px!important}
+  .ds-legend-dot,.ds-chart-badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #dsSummaryTable{font-size:10.5px}
 }
 
 /* أمان: لا يتجاوز الجدول عرض الورقة على أي شاشة؛ يظهر شريط تمرير أفقي عند الحاجة */
